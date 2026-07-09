@@ -1,0 +1,14 @@
+export const API = {
+
+SUPABASE_URL:
+process.env.EXPO_PUBLIC_SUPABASE_URL || "",
+
+SUPABASE_KEY:
+process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || "",
+
+RAZORPAY_KEY:
+process.env.EXPO_PUBLIC_RAZORPAY_KEY || "",
+
+TIMEOUT:30000,
+
+};

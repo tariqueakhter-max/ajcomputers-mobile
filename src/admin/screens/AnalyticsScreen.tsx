@@ -1,0 +1,270 @@
+// Part 1/2
+// src/admin/screens/AnalyticsScreen.tsx
+
+import React, { useEffect, useState } from "react";
+import {
+  SafeAreaView,
+  ScrollView,
+  View,
+  Text,
+  StyleSheet,
+  RefreshControl,
+} from "react-native";
+
+import { getAnalytics } from "../services/adminAnalyticsService";
+
+import {
+  subscribeCustomers,
+  subscribePayments,
+  subscribeTickets,
+  subscribeAnnouncements,
+  unsubscribeChannel,
+} from "../services/realtimeService";
+
+import {
+  MaterialCommunityIcons,
+} from "@expo/vector-icons";
+
+export default function AnalyticsScreen() {
+  const [analytics, setAnalytics] = useState({
+    totalCustomers: 0,
+    activeCustomers: 0,
+    dueCustomers: 0,
+    totalRevenue: 0,
+    todayRevenue: 0,
+    totalDue: 0,
+    openTickets: 0,
+    closedTickets: 0,
+    announcements: 0,
+  });
+
+  const [refreshing, setRefreshing] = useState(false);
+
+useEffect(() => {
+  loadAnalytics();
+
+  const customerChannel = subscribeCustomers(() => {
+    loadAnalytics();
+  });
+
+  const paymentChannel = subscribePayments(() => {
+    loadAnalytics();
+  });
+
+  const ticketChannel = subscribeTickets(() => {
+    loadAnalytics();
+  });
+
+  const announcementChannel = subscribeAnnouncements(() => {
+    loadAnalytics();
+  });
+
+  return () => {
+    unsubscribeChannel(customerChannel);
+    unsubscribeChannel(paymentChannel);
+    unsubscribeChannel(ticketChannel);
+    unsubscribeChannel(announcementChannel);
+  };
+}, []);
+
+let loadingAnalytics = false;
+
+async function loadAnalytics() {
+
+  if (loadingAnalytics) return;
+
+  loadingAnalytics = true;
+    try {
+      const data = await getAnalytics();
+      setAnalytics(data);
+    } catch (e) {
+      console.log(e);
+    } finally {
+      loadingAnalytics = false;
+    }
+  }
+
+  async function refresh() {
+    setRefreshing(true);
+    await loadAnalytics();
+    setRefreshing(false);
+  }
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor="#3b82f6"
+          />
+        }
+      >
+        <Text style={styles.title}>
+          Analytics
+        </Text>
+
+        <View style={styles.grid}>
+
+          <StatCard
+  title="Customers"
+  icon="account-group"
+            value={analytics.totalCustomers}
+            color="#2563eb"
+          />
+
+          <StatCard
+            title="Active"
+ icon="check-circle"
+            value={analytics.activeCustomers}
+            color="#16a34a"
+          />
+
+          <StatCard
+            title="Due"
+ icon="alert-circle"
+            value={analytics.dueCustomers}
+            color="#f59e0b"
+          />
+
+          <StatCard
+            title="Revenue"
+ icon="cash"
+            value={`₹${analytics.totalRevenue.toLocaleString()}`}
+            color="#9333ea"
+          />
+
+          <StatCard
+            title="Today's Revenue"
+ icon="credit-card"
+            value={`₹${analytics.todayRevenue.toLocaleString()}`}
+            color="#0ea5e9"
+          />
+
+          <StatCard
+            title="Outstanding"
+ icon="cash-remove"
+            value={`₹${analytics.totalDue.toLocaleString()}`}
+            color="#ef4444"
+          />
+
+          <StatCard
+            title="Open Tickets"
+ icon="ticket-confirmation"
+            value={analytics.openTickets}
+            color="#f97316"
+          />
+
+          <StatCard
+            title="Closed Tickets"
+ icon="check-decagram"
+            value={analytics.closedTickets}
+            color="#22c55e"
+          />
+
+          <StatCard
+            title="Announcements"
+ icon="bullhorn"
+            value={analytics.announcements}
+            color="#6366f1"
+          />
+
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function StatCard({
+  title,
+  value,
+  color,
+  icon,
+}: any) {
+
+
+  return (
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: color,
+        },
+      ]}
+    >
+      <MaterialCommunityIcons
+  name={icon}
+  size={18}
+  color="#FFFFFF"
+/>
+
+<Text
+  style={styles.cardTitle}
+>
+
+        {title}
+      </Text>
+
+      <Text style={styles.cardValue}>
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+// Part 2/2
+// Append below Part 1
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#0f172a",
+    padding: 16,
+  },
+
+  title: {
+  color: "#fff",
+  fontSize: 22,
+  fontWeight: "700",
+  marginBottom: 14,
+},
+
+
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+  },
+
+  card: {
+    width: "23.5%",
+    backgroundColor: "#1e293b",
+    borderRadius: 14,
+    padding: 10,
+    marginBottom: 8,
+
+    shadowColor: "#000",
+    shadowOpacity: 0.30,
+    shadowRadius: 10,
+    shadowOffset: {
+      width: 0,
+      height: 5,
+    },
+
+    elevation: 8,
+  },
+
+  cardTitle: {
+    color: "#E2E8F0",
+    fontSize: 10,
+    marginBottom: 10,
+    fontWeight: "600",
+  },
+
+  cardValue: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+});

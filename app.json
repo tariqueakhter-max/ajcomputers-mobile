@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ajcomputers-mobile",
+    "name": "AJCOMPUTERS Broadband",
     "slug": "ajcomputers-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,15 +16,26 @@
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
-    },
+  "adaptiveIcon": {
+    "foregroundImage": "./assets/adaptive-icon.png",
+    "backgroundColor": "#ffffff"
+  },
+  "edgeToEdgeEnabled": true,
+  "predictiveBackGestureEnabled": false,
+  "package": "com.ajcomputers.admin",
+  "googleServicesFile": "./google-services.json"
+},
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "23a456d9-c78c-4683-b55f-d967608fbb6f"
+      }
+    },
+    "owner": "ajcomputers"
   }
 }

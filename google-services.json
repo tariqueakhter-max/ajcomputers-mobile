@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "145042029908",
+    "project_id": "ajcomputers-mobile",
+    "storage_bucket": "ajcomputers-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:145042029908:android:ca276bceea918a4c281cc1",
+        "android_client_info": {
+          "package_name": "com.ajcomputers.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxDauaVEqbXCInDWeNVsnYlA6Q9gXZxmE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:145042029908:android:38d3834157f8c700281cc1",
+        "android_client_info": {
+          "package_name": "com.ajcomputers.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxDauaVEqbXCInDWeNVsnYlA6Q9gXZxmE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
