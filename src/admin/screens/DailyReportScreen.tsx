@@ -12,12 +12,11 @@ import {
   FlatList,
 } from "react-native";
 
-import { getPayments } from "../services/billing/payment";
-
+import { getDailyReport } from "../services/reportService";
 
 export default function DailyReportScreen() {
 
-const [payments, setPayments] = useState<any[]>([]);
+const [report, setReport] = useState<any>(null);
 const [search, setSearch] = useState("");
 
 useEffect(() => {
@@ -25,32 +24,23 @@ useEffect(() => {
 }, []);
 
 async function loadReport() {
-  const data = await getPayments("today");
-  setPayments(data);
+const data = await getDailyReport();
+setReport(data);
 }
 
-const total = payments.reduce(
-  (sum, p) => sum + Number(p.amount),
-  0
-);
+const total = report?.totalCollection ?? 0;
 
-const cashTotal = payments
-  .filter(
-    p => p.payment_mode === "Cash"
-  )
-  .reduce(
-    (sum, p) => sum + Number(p.amount),
-    0
-  );
+const cashTotal = report?.cashCollection ?? 0;
 
-const onlineTotal = payments
-  .filter(
-    p => p.payment_mode !== "Cash"
-  )
-  .reduce(
-    (sum, p) => sum + Number(p.amount),
-    0
+const onlineTotal = report?.onlineCollection ?? 0;
+
+if (!report) {
+  return (
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.title}>Loading...</Text>
+    </SafeAreaView>
   );
+}
 
   return (
 
@@ -67,7 +57,7 @@ Today's Collection
 </Text>
 
 <Text style={styles.count}>
-{payments.length} Payments
+{report?.paymentCount ?? 0} Payments
 </Text>
 
 <View style={styles.row}>
@@ -110,13 +100,12 @@ Online
 />
 
 <FlatList
-data={
-  payments.filter(payment =>
-    payment.billing_customers?.customer_name
-      ?.toLowerCase()
-      .includes(search.toLowerCase())
-  )
-}
+data={(report?.payments ?? []).filter(payment =>
+  (payment.billing_customers?.customer_name ?? "")
+    .toLowerCase()
+    .includes(search.toLowerCase())
+)}
+
 keyExtractor={(item) => item.id}
 renderItem={({ item }) => (
 
@@ -180,11 +169,10 @@ fontWeight:"700",
 marginTop:6,
 },
 
-container:{
-flex:1,
-backgroundColor:"#0F172A",
-justifyContent:"center",
-alignItems:"center",
+container: {
+  flex: 1,
+  backgroundColor: "#0F172A",
+  padding: 16,
 },
 
 title:{

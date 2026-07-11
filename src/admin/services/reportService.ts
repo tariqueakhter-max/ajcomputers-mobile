@@ -170,24 +170,134 @@ export async function getExpiredCustomers() {
   return data || [];
 }
 
-export async function getDashboardReport() {
+
+export async function getDailyReport(): Promise<DailyReport> {
+  const today = new Date().toISOString().split("T")[0];
+
+  const { data, error } = await supabase
+    .from("billing_payments")
+    .select(`
+      *,
+      billing_customers (
+        customer_name,
+        customer_id
+      )
+    `)
+    .eq("payment_date", today)
+    .order("payment_date", { ascending: false });
+
+  if (error) throw error;
+
+  const payments = data ?? [];
+
+  return {
+    date: today,
+
+    totalCollection: paymentTotal(payments),
+
+    cashCollection: cashCollection(payments),
+
+    onlineCollection: onlineCollection(payments),
+
+    paymentCount: payments.length,
+
+    averagePayment: paymentAverage(payments),
+
+    highestPayment: highestPayment(payments),
+
+    lowestPayment: lowestPayment(payments),
+
+    payments,
+  };
+}
+
+export async function getMonthlyReport(): Promise<MonthlyReport> {
+  const now = new Date();
+
+  const startDate = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    1
+  )
+    .toISOString()
+    .split("T")[0];
+
+  const endDate = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    0
+  )
+    .toISOString()
+    .split("T")[0];
+
+  const { data, error } = await supabase
+    .from("billing_payments")
+    .select(`
+      *,
+      billing_customers (
+        customer_name,
+        customer_id
+      )
+    `)
+    .gte("payment_date", startDate)
+    .lte("payment_date", endDate)
+    .order("payment_date", { ascending: false });
+
+  if (error) throw error;
+
+  const payments = data ?? [];
+
+  return {
+    month: `${now.getFullYear()}-${String(
+      now.getMonth() + 1
+    ).padStart(2, "0")}`,
+
+    totalCollection: paymentTotal(payments),
+
+    paymentCount: payments.length,
+
+    averagePayment: paymentAverage(payments),
+
+    highestPayment: highestPayment(payments),
+
+    lowestPayment: lowestPayment(payments),
+
+    payments,
+  };
+}
+
+export async function getDashboardReport(): Promise<DashboardReport> {
   const [
-    todayCollection,
-    monthlyCollection,
+    dailyReport,
+    monthlyReport,
     dueCustomers,
     expiringCustomers,
     expiredCustomers,
   ] = await Promise.all([
-    getTodayCollection(),
-    getMonthlyCollection(),
+    getDailyReport(),
+    getMonthlyReport(),
     getTopDueCustomers(),
     getExpiringCustomers(),
     getExpiredCustomers(),
   ]);
 
+  const { data: customers, error } = await supabase
+    .from("billing_customers")
+    .select("total_due_amount");
+
+  if (error) throw error;
+
+  const totalDue = (customers ?? []).reduce(
+    (sum, customer) =>
+      sum + Number(customer.total_due_amount || 0),
+    0
+  );
+
   return {
-    todayCollection,
-    monthlyCollection,
+    todayCollection: dailyReport.totalCollection,
+    monthlyCollection: monthlyReport.totalCollection,
+    totalRevenue: monthlyReport.totalCollection,
+    totalDue,
     dueCustomers,
     expiringCustomers,
     expiredCustomers,
