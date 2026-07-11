@@ -15,6 +15,100 @@ export async function getTodayCollection() {
   return data || [];
 }
 
+export interface DashboardReport {
+  todayCollection: number;
+  monthlyCollection: number;
+  totalRevenue: number;
+  totalDue: number;
+
+  dueCustomers: any[];
+  expiringCustomers: any[];
+  expiredCustomers: any[];
+}
+
+export interface DailyReport {
+  date: string;
+
+  totalCollection: number;
+
+  cashCollection: number;
+
+  onlineCollection: number;
+
+  paymentCount: number;
+
+  averagePayment: number;
+
+  highestPayment: number;
+
+  lowestPayment: number;
+
+  payments: any[];
+}
+
+export interface MonthlyReport {
+  month: string;
+
+  totalCollection: number;
+
+  paymentCount: number;
+
+  averagePayment: number;
+
+  highestPayment: number;
+
+  lowestPayment: number;
+
+  payments: any[];
+}
+
+function paymentTotal(payments: any[]) {
+  return payments.reduce(
+    (sum, p) => sum + Number(p.amount || 0),
+    0
+  );
+}
+
+function paymentAverage(payments: any[]) {
+  if (!payments.length) return 0;
+
+  return paymentTotal(payments) / payments.length;
+}
+
+function highestPayment(payments: any[]) {
+  if (!payments.length) return 0;
+
+  return Math.max(
+    ...payments.map(p => Number(p.amount || 0))
+  );
+}
+
+function lowestPayment(payments: any[]) {
+  if (!payments.length) return 0;
+
+  return Math.min(
+    ...payments.map(p => Number(p.amount || 0))
+  );
+}
+
+function cashCollection(payments: any[]) {
+  return payments
+    .filter(p => p.payment_mode === "Cash")
+    .reduce(
+      (sum, p) => sum + Number(p.amount || 0),
+      0
+    );
+}
+
+function onlineCollection(payments: any[]) {
+  return payments
+    .filter(p => p.payment_mode !== "Cash")
+    .reduce(
+      (sum, p) => sum + Number(p.amount || 0),
+      0
+    );
+}
+
 export async function getMonthlyCollection() {
   const start = new Date();
   start.setDate(1);
