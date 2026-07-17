@@ -1,5 +1,18 @@
 import { supabase } from "../../lib/supabase";
 
+function toNumber(value: any, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function customersQuery() {
+  return supabase.from("billing_customers");
+}
+
+function paymentsQuery() {
+  return supabase.from("billing_payments");
+}
+
 export interface DashboardStats {
 inactiveCustomers: number;
   totalCustomers: number;
@@ -51,13 +64,31 @@ const next7Days = new Date(today);
 next7Days.setDate(today.getDate() + 7);
 
 
-  const { data: customers, error } = await supabase
-    .from("billing_customers")
-    .select("*");
+const [
+  customerResult,
+  paymentResult,
+] = await Promise.all([
 
-  if (error) throw error;
+  customersQuery().select(`
+    renewal_date,
+    plan_validity,
+    total_due_amount
+  `),
 
-  const list = customers ?? [];
+  paymentsQuery().select(`
+    amount,
+    payment_date
+  `),
+
+]);
+
+if (customerResult.error) throw customerResult.error;
+if (paymentResult.error) throw paymentResult.error;
+
+const customers = customerResult.data ?? [];
+const payments = paymentResult.data ?? [];
+
+  const list = customers;
   const totalCustomers = list.length;
 
   let activeCustomers = 0;
@@ -75,6 +106,17 @@ next3Days.setDate(today.getDate() + 3);
 const last7Days = new Date(today);
 last7Days.setDate(today.getDate() - 7);
 
+const now = new Date();
+
+const lastMonth = new Date(now);
+lastMonth.setMonth(now.getMonth() - 1);
+
+const renewalYesterday = new Date(now);
+renewalYesterday.setDate(now.getDate() - 1);
+
+const expiryLastMonth = new Date(today);
+expiryLastMonth.setMonth(today.getMonth() - 1);
+
 
   for (const customer of list) {
 
@@ -82,7 +124,6 @@ if (customer.renewal_date) {
 
   const renewal = new Date(customer.renewal_date);
 
-  const now = new Date();
 
   // Today
   if (
@@ -93,13 +134,12 @@ if (customer.renewal_date) {
   }
 
   // Yesterday
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-
   if (
-    renewal.toDateString() ===
-    yesterday.toDateString()
-  ) {
+  renewal.toDateString() ===
+  renewalYesterday.toDateString()
+)
+
+{
     renewedYesterday++;
   }
 
@@ -111,10 +151,6 @@ if (customer.renewal_date) {
     renewedThisMonth++;
   }
 
-  // Last Month
-  const lastMonth = new Date(now);
-  lastMonth.setMonth(now.getMonth() - 1);
-
   if (
     renewal.getMonth() === lastMonth.getMonth() &&
     renewal.getFullYear() === lastMonth.getFullYear()
@@ -124,7 +160,9 @@ if (customer.renewal_date) {
 
 }
 
-    const due = Number(customer.total_due_amount || 0);
+const due = toNumber(
+  customer.total_due_amount
+);
 
     totalDue += due;
 
@@ -153,15 +191,6 @@ expiryDate.setHours(0,0,0,0);
 
 expiryDate.setHours(0, 0, 0, 0);
 
-const tomorrow = new Date(today);
-tomorrow.setDate(today.getDate() + 1);
-
-const yesterday = new Date(today);
-yesterday.setDate(today.getDate() - 1);
-
-const next7Days = new Date(today);
-next7Days.setDate(today.getDate() + 7);
-
 if (expiryDate.getTime() < today.getTime()) {
 
   expiredCustomers++;
@@ -174,13 +203,12 @@ if (expiryDate.getTime() < today.getTime()) {
     expiredThisMonth++;
   }
 
-  const lastMonth = new Date(today);
-  lastMonth.setMonth(lastMonth.getMonth() - 1);
-
   if (
-    expiryDate.getMonth() === lastMonth.getMonth() &&
-    expiryDate.getFullYear() === lastMonth.getFullYear()
-  ) {
+  expiryDate.getMonth() === expiryLastMonth.getMonth() &&
+  expiryDate.getFullYear() === expiryLastMonth.getFullYear()
+)
+
+{
     expiredLastMonth++;
   }
 
@@ -229,18 +257,15 @@ if (
 
 }
 
-  const { data: payments, error: paymentError } = await supabase
-    .from("billing_payments")
-    .select("*");
-
-  if (paymentError) throw paymentError;
 
 let totalRevenue = 0;
 let todayCollection = 0;
 let yesterdayCollection = 0;
 
-  for (const payment of payments ?? []) {
-    const amount = Number(payment.amount || 0);
+for (const payment of payments ?? []) {
+const amount = toNumber(
+  payment.amount
+);
 
     totalRevenue += amount;
 
@@ -307,9 +332,17 @@ expiredLastMonth,
 }
 
 export async function getLatestCustomers(limit = 5) {
-  const { data, error } = await supabase
-    .from("billing_customers")
-    .select("*")
+const { data, error } =
+  await customersQuery()
+
+    .select(`
+  id,
+  customer_name,
+  customer_id,
+  mobile_number,
+  created_at
+`)
+
     .order("created_at", { ascending: false })
     .limit(limit);
 
@@ -319,18 +352,20 @@ export async function getLatestCustomers(limit = 5) {
 }
 
 export async function getLatestPayments(limit = 5) {
-  const { data, error } = await supabase
-    .from("billing_payments")
-    .select(`
-      *,
-      billing_customers (
-        customer_name,
-        customer_id,
-        mobile_number
-      )
-    `)
-    .order("payment_date", { ascending: false })
-    .limit(limit);
+  const { data, error } =
+    await paymentsQuery()
+      .select(`
+        id,
+        amount,
+        payment_date,
+        billing_customers (
+          customer_name,
+          customer_id,
+          mobile_number
+        )
+      `)
+      .order("payment_date", { ascending: false })
+      .limit(limit);
 
   if (error) throw error;
 

@@ -15,8 +15,8 @@ import {
 } from "@expo/vector-icons";
 
 import {
-  getDashboardStats,
-} from "../services/dashboardService";
+  getDashboardReport,
+} from "../services/reportService";
 
 import {
   subscribeCustomers,
@@ -51,7 +51,7 @@ React.useEffect(() => {
 
 async function loadDashboard() {
   try {
-    const data = await getDashboardStats();
+    const data = await getDashboardReport();
     setStats(data);
   } catch (e) {
     console.log(e);
@@ -69,6 +69,9 @@ async function refresh() {
     <SafeAreaView style={styles.container}>
 
 <ScrollView
+  contentContainerStyle={{
+    paddingBottom: 30,
+  }}
   showsVerticalScrollIndicator={false}
   refreshControl={
     <RefreshControl
@@ -87,6 +90,22 @@ onRefresh={refresh}
           AJCOMPUTERS Admin Reports
         </Text>
 
+<View style={styles.heroCard}>
+
+  <Text style={styles.heroTitle}>
+    Business Intelligence
+  </Text>
+
+  <Text style={styles.heroValue}>
+    ₹{stats?.monthlyCollection?.toLocaleString() ?? 0}
+  </Text>
+
+  <Text style={styles.heroSubtitle}>
+    Monthly Collection
+  </Text>
+
+</View>
+
 <View style={styles.summaryRow}>
 
   <SummaryCard
@@ -96,24 +115,53 @@ onRefresh={refresh}
   />
 
   <SummaryCard
-    title="Renewals"
-    value={String(stats?.renewedToday ?? 0)}
+    title="Month"
+    value={`₹${stats?.monthlyCollection?.toLocaleString() ?? 0}`}
     color="#2563EB"
   />
 
   <SummaryCard
     title="Due"
-    value={String(stats?.dueCustomers ?? 0)}
+    value={`₹${stats?.totalDue?.toLocaleString() ?? 0}`}
     color="#F59E0B"
+  />
+
+  <SummaryCard
+    title="Expired"
+    value={String(stats?.expiredCustomers?.length ?? 0)}
+    color="#DC2626"
+  />
+
+</View>
+
+<View style={styles.summaryRow}>
+
+  <SummaryCard
+    title="Expiring"
+    value={String(stats?.expiringCustomers?.length ?? 0)}
+    color="#7C3AED"
+  />
+
+  <SummaryCard
+    title="Due Cust."
+    value={String(stats?.dueCustomers?.length ?? 0)}
+    color="#F97316"
   />
 
   <SummaryCard
     title="Revenue"
     value={`₹${stats?.totalRevenue?.toLocaleString() ?? 0}`}
-    color="#A855F7"
+    color="#14B8A6"
+  />
+
+  <SummaryCard
+    title="Reports"
+    value="Live"
+    color="#0EA5E9"
   />
 
 </View>
+
 
         <View style={styles.grid}>
 
@@ -203,6 +251,15 @@ icon="account-group"
   }
 />
 
+<ReportCard
+  title="Finance Dashboard"
+  color="#16A34A"
+  icon="cash-multiple"
+  onPress={() =>
+    navigation.navigate("FinanceDashboard")
+  }
+/>
+
         </View>
 
       </ScrollView>
@@ -257,11 +314,12 @@ function ReportCard({
 
     <TouchableOpacity
       style={[
-        styles.card,
-        {
-          
-        },
-      ]}
+  styles.card,
+  {
+    borderLeftColor: color,
+  },
+]}
+
       onPress={onPress}
     >
 
@@ -310,17 +368,43 @@ function ReportCard({
 
 const styles = StyleSheet.create({
 
+heroCard:{
+  backgroundColor:"#172554",
+  borderRadius:18,
+  padding:22,
+  marginBottom:18,
+  borderWidth:1,
+  borderColor:"#2563EB",
+},
+
+heroTitle:{
+  color:"#CBD5E1",
+  fontSize:15,
+},
+
+heroValue:{
+  color:"#22C55E",
+  fontSize:34,
+  fontWeight:"800",
+  marginTop:8,
+},
+
+heroSubtitle:{
+  color:"#94A3B8",
+  marginTop:6,
+},
+
   container:{
     flex:1,
     backgroundColor:"#0F172A",
     padding:16,
   },
 
-  title:{
-    color:"#FFFFFF",
-    fontSize:22,
-    fontWeight:"700",
-  },
+title:{
+  color:"#FFFFFF",
+  fontSize:26,
+  fontWeight:"800",
+},
 
   subtitle:{
     color:"#94A3B8",
@@ -342,6 +426,7 @@ summaryCard:{
   alignItems:"center",
   borderWidth:1,
   borderColor:"#334155",
+  elevation:5,
 },
 
 summaryValue:{

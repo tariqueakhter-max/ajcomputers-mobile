@@ -89,25 +89,35 @@ const [refreshing, setRefreshing] =
 useEffect(() => {
   loadPayments();
 
-const paymentChannel = subscribePayments((payload: any) => {
-    if (
-        payload.eventType === "INSERT" ||
-        payload.eventType === "UPDATE" ||
-        payload.eventType === "DELETE"
-    ) {
-        loadPayments();
-    }
+let refreshTimer: ReturnType<typeof setTimeout>;
+
+const paymentChannel = subscribePayments(() => {
+
+  clearTimeout(refreshTimer);
+
+  refreshTimer = setTimeout(() => {
+
+    loadPayments();
+
+  }, 300);
+
 });
 
-  return () => {
-    unsubscribeChannel(paymentChannel);
-  };
+
+return () => {
+
+  clearTimeout(refreshTimer);
+
+  unsubscribeChannel(paymentChannel);
+
+};
+
+
 }, [dateFilter]);
 
 async function loadPayments(
   isRefresh = false
 ) {
-
 
   try {
 
@@ -122,11 +132,13 @@ async function loadPayments(
   await getPayments(dateFilter);
 
 
-    setPayments(data);
 setAllPayments(data);
 
-updateSummary(data);
-
+filterPayments(
+  search,
+  paymentMode,
+  data
+);
 
   } catch (e) {
 
@@ -175,11 +187,11 @@ function updateSummary(list: any[]) {
 
 function filterPayments(
   text = search,
-  mode = paymentMode
+  mode = paymentMode,
+  source = allPayments
 ) {
-  setSearch(text);
 
-  let filtered = [...allPayments];
+  let filtered = [...source];
 
   if (text.trim()) {
     const keyword = text.toLowerCase();

@@ -19,8 +19,10 @@ import CreateAnnouncementScreen from "../screens/CreateAnnouncementScreen";
 import AddCustomerScreen from "../screens/AddCustomerScreen";
 import EditCustomerScreen from "../screens/EditCustomerScreen";
 import PaymentHistoryScreen from "../screens/PaymentHistoryScreen";
+import RenewalHistoryScreen from "../screens/RenewalHistoryScreen";
 import PaymentReceiptScreen from "../screens/PaymentReceiptScreen";
 import ReportsDashboardScreen from "../screens/ReportsDashboardScreen";
+import FinanceDashboardScreen from "../screens/FinanceDashboardScreen";
 import BackupScreen from "../screens/BackupScreen";
 import PlansScreen from "../screens/PlansScreen";
 import CompanyInformationScreen from "../screens/CompanyInformationScreen";
@@ -162,19 +164,27 @@ export default function AdminNavigator() {
 />
 
 <Stack.Screen
-name="PaymentHistory"
-component={PaymentHistoryScreen}
-options={{
-title:"Payment History",
-}}
+  name="PaymentHistory"
+  component={PaymentHistoryScreen}
+  options={{
+    title: "Payment History",
+  }}
 />
 
 <Stack.Screen
-name="PaymentReceipt"
-component={PaymentReceiptScreen}
-options={{
-title:"Receipt",
-}}
+  name="RenewalHistory"
+  component={RenewalHistoryScreen}
+  options={{
+    title: "Renewal History",
+  }}
+/>
+
+<Stack.Screen
+  name="PaymentReceipt"
+  component={PaymentReceiptScreen}
+  options={{
+    title: "Receipt",
+  }}
 />
 
 <Stack.Screen
@@ -242,6 +252,14 @@ title:"Receipt",
   component={ReportsDashboardScreen}
   options={{
     title: "Reports Dashboard",
+  }}
+/>
+
+<Stack.Screen
+  name="FinanceDashboard"
+  component={FinanceDashboardScreen}
+  options={{
+    title: "Finance Dashboard",
   }}
 />
 

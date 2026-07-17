@@ -1,5 +1,13 @@
 // src/admin/services/exportService.ts
 
+import * as FileSystem from "expo-file-system";
+import * as Sharing from "expo-sharing";
+
+import {
+  getDailyReport,
+  getMonthlyReport,
+} from "./reportService";
+
 import { supabase } from "../../lib/supabase";
 
 
@@ -16,7 +24,7 @@ export async function exportCustomers() {
   ].join("\n");
 
   const file =
-    FileSystem.documentDirectory +
+    FileSystem.Paths.cache.uri +
     "customers.csv";
 
   await FileSystem.writeAsStringAsync(
@@ -29,56 +37,23 @@ export async function exportCustomers() {
 }
 
 export async function exportPayments() {
-
-  const { data } = await supabase
-    .from("billing_payments")
-    .select("*")
-    .order("payment_date", {
-      ascending: false,
-    });
+  const report = await getDailyReport();
 
   const csv = [
-    "Receipt,Amount,Mode,Payment Date",
-    ...(data ?? []).map(p =>
-      `"${p.receipt_number}",${p.amount},"${p.payment_mode}","${p.payment_date}"`
+    "Customer,Amount,Mode,Payment Date",
+    ...report.payments.map((p: any) =>
+      `"${p.billing_customers?.customer_name ?? ""}",${p.amount},"${p.payment_mode}","${p.payment_date}"`
     ),
   ].join("\n");
 
   const file =
-    FileSystem.documentDirectory +
-    "payments.csv";
+    FileSystem.Paths.cache.uri +
+    "daily-payments.csv";
 
-  await FileSystem.writeAsStringAsync(
-    file,
-    csv
-  );
+  await FileSystem.writeAsStringAsync(file, csv);
 
   await Sharing.shareAsync(file);
-
 }
-
-export async function exportReports() {
-
-  const report =
-    await getCollectionSummary();
-
-  const csv =
-`Total Collection,Transactions
-${report.totalCollection},${report.totalTransactions}`;
-
-  const file =
-    FileSystem.documentDirectory +
-    "reports.csv";
-
-  await FileSystem.writeAsStringAsync(
-    file,
-    csv
-  );
-
-  await Sharing.shareAsync(file);
-
-}
-
 
 
 export async function getPaymentReport(
@@ -140,20 +115,3 @@ export async function getRenewalReport(
   return data || [];
 }
 
-export async function getCollectionSummary() {
-  const { data, error } = await supabase
-    .from("billing_payments")
-    .select("amount");
-
-  if (error) throw error;
-
-  const totalCollection = (data || []).reduce(
-    (sum, p) => sum + Number(p.amount || 0),
-    0
-  );
-
-  return {
-    totalCollection,
-    totalTransactions: data?.length || 0,
-  };
-}

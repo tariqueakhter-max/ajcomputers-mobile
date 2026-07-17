@@ -172,7 +172,13 @@ export async function getExpiredCustomers() {
 
 
 export async function getDailyReport(): Promise<DailyReport> {
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const startOfToday = new Date(today);
+
+  const endOfToday = new Date(today);
+  endOfToday.setHours(23, 59, 59, 999);
 
   const { data, error } = await supabase
     .from("billing_payments")
@@ -182,31 +188,28 @@ export async function getDailyReport(): Promise<DailyReport> {
         customer_name,
         customer_id
       )
-    `)
-    .eq("payment_date", today)
-    .order("payment_date", { ascending: false });
+    `);
 
   if (error) throw error;
 
-  const payments = data ?? [];
+  const payments = (data ?? []).filter(payment => {
+    const paymentDate = new Date(payment.payment_date);
+
+    return (
+      paymentDate >= startOfToday &&
+      paymentDate <= endOfToday
+    );
+  });
 
   return {
-    date: today,
-
+    date: startOfToday.toISOString().split("T")[0],
     totalCollection: paymentTotal(payments),
-
     cashCollection: cashCollection(payments),
-
     onlineCollection: onlineCollection(payments),
-
     paymentCount: payments.length,
-
     averagePayment: paymentAverage(payments),
-
     highestPayment: highestPayment(payments),
-
     lowestPayment: lowestPayment(payments),
-
     payments,
   };
 }

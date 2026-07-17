@@ -1,840 +1,1055 @@
-// src/admin/screens/CustomerDetailsScreen.tsx
-
 import React, {
+  useCallback,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
 import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  RefreshControl,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  Linking,
 } from "react-native";
 
-import {
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
+import { RouteProp, useFocusEffect } from "@react-navigation/native";
 
+import { Ionicons } from "@expo/vector-icons";
 import {
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native";
+  formatDate,
+  getServiceStatus,
+  getBillingStatus,
+} from "../../utils/dateUtils";
 
 import {
   getCustomerById,
-  getCustomerPayments,
-} from "../services/billing";
+} from "../services/billing/customer";
 
-import type {
-  BillingCustomer,
-} from "../services/billing";
+import {
+  getCustomerPayments,
+} from "../services/billing/payment";
 
 import {
   subscribeCustomers,
   subscribePayments,
-  unsubscribeChannel,
 } from "../services/realtimeService";
 
-export default function CustomerDetailsScreen() {
+type Props = {
+  navigation: any;
+  route: RouteProp<any, any>;
+};
 
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+export default function CustomerDetailsScreen({
+  navigation,
+  route,
+}: Props) {
+  const customerId =
+    route.params?.customerId ??
+    route.params?.id;
 
-const {
-  customerId,
-} = route.params;
+  const [loading, setLoading] = useState(true);
 
+  const [refreshing, setRefreshing] =
+    useState(false);
 
   const [customer, setCustomer] =
-    useState<BillingCustomer | null>(null);
+    useState<any>(null);
 
   const [payments, setPayments] =
     useState<any[]>([]);
 
-  const [loading, setLoading] =
-    useState(true);
-
-useEffect(() => {
-  loadCustomer();
-
-  const customerChannel = subscribeCustomers(() => {
-    loadCustomer();
-  });
-
-  const paymentChannel = subscribePayments(() => {
-    loadCustomer();
-  });
-
-  return () => {
-    unsubscribeChannel(customerChannel);
-    unsubscribeChannel(paymentChannel);
-  };
-}, []);
+const [showPassword, setShowPassword] =
+  useState(false);
 
 
-useEffect(() => {
+const serviceStatus = getServiceStatus(
+  customer?.expiry_date
+);
 
-  const unsubscribe =
-    navigation.addListener(
-      "focus",
-      async () => {
+const billingStatus = getBillingStatus(
+  Number(customer?.total_due_amount ?? 0)
+);
 
-        await loadCustomer();
-
-      }
-    );
-
-  return unsubscribe;
-
-}, [navigation, customerId]);
-
-
-  async function loadCustomer() {
+  const loadCustomer = useCallback(async () => {
+    if (!customerId) return;
 
     try {
+      const data = await getCustomerById(customerId);
 
-      setLoading(true);
+      setCustomer(data);
+    } catch (e) {
+      console.log(e);
+    }
+  }, [customerId]);
 
-      const data =
-        await getCustomerById(customerId);
+  const loadPayments = useCallback(async () => {
+    if (!customerId) return;
 
-setCustomer({
-  ...data,
-});
+    try {
+      const rows =
+        await getCustomerPayments(customerId);
 
-if (data?.id) {
+      setPayments(rows ?? []);
+    } catch (e) {
+      console.log(e);
+    }
+  }, [customerId]);
 
-  const paymentHistory =
-    await getCustomerPayments(data.id);
+  const loadEverything = useCallback(async () => {
+    setLoading(true);
 
-  setPayments([
-    ...paymentHistory,
+    await Promise.all([
+      loadCustomer(),
+      loadPayments(),
+    ]);
+
+    setLoading(false);
+  }, [
+    loadCustomer,
+    loadPayments,
   ]);
 
-} else {
+  const onRefresh = async () => {
+    setRefreshing(true);
 
-  setPayments([]);
+    await loadEverything();
 
-}
+    setRefreshing(false);
+  };
 
-    } catch (e) {
+  useEffect(() => {
+    loadEverything();
+  }, [loadEverything]);
 
-      console.log(
-        "CustomerDetails:",
-        e
-      );
+  useFocusEffect(
+    useCallback(() => {
+      loadEverything();
+    }, [loadEverything])
+  );
 
-    } finally {
+  useEffect(() => {
+    const customerChannel =
+      subscribeCustomers(() => {
+        loadCustomer();
+      });
 
-      setLoading(false);
+    const paymentChannel =
+      subscribePayments(() => {
+        loadPayments();
+      });
 
-    }
+    return () => {
+      customerChannel?.unsubscribe?.();
+      paymentChannel?.unsubscribe?.();
+    };
+  }, [
+    loadCustomer,
+    loadPayments,
+  ]);
 
-  }
+  const callCustomer = () => {
+    if (!customer?.mobile_number) return;
+
+    Linking.openURL(
+`tel:${customer.mobile_number}`
+    );
+  };
+
+  const whatsappCustomer = () => {
+if (!customer?.mobile_number) return;
+
+    Linking.openURL(
+`https://wa.me/91${customer.mobile_number}`
+    );
+  };
 
   if (loading) {
-
     return (
-      <SafeAreaView
-        style={styles.container}
-      >
-        <View
-          style={styles.loadingContainer}
-        >
-          <Text
-            style={styles.loadingText}
-          >
-            Loading Customer...
-          </Text>
-        </View>
+      <SafeAreaView style={styles.loadingContainer}>
+        <ActivityIndicator
+          size="large"
+          color="#d4af37"
+        />
       </SafeAreaView>
     );
-
   }
-
-  if (!customer) {
-
-    return (
-      <SafeAreaView
-        style={styles.container}
-      >
-        <View
-          style={styles.loadingContainer}
-        >
-          <Text
-            style={styles.errorText}
-          >
-            Customer Not Found
-          </Text>
-        </View>
-      </SafeAreaView>
-    );
-
-  }
-
-const status =
-  customer.expiry_date &&
-  new Date(customer.expiry_date) < new Date()
-    ? "Expired"
-    : Number(customer.total_due_amount) > 0
-    ? "Due"
-    : "Active";
-
-  const statusColor =
-    status === "Active"
-      ? "#16A34A"
-      : status === "Due"
-      ? "#F59E0B"
-      : "#DC2626";
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingBottom: 40,
-        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
+        }
       >
 
-<View style={styles.profileCard}>
+{/* Premium Header */}
 
-   <Text style={styles.name}>
-  {customer.customer_name}
-</Text>
+<View style={styles.heroCard}>
 
-<Text style={styles.customerId}>
-  Customer ID: {customer.customer_id}
-</Text>
+  <Text style={styles.heroName}>
+    {customer?.customer_name ?? "Customer"}
+  </Text>
 
+  <Text style={styles.heroId}>
+    Customer ID : {customer?.customer_id ?? "-"}
+  </Text>
+
+  <Text style={styles.heroISP}>
+    🌐 {customer?.isp_name ?? "Broadband Customer"}
+  </Text>
 
   <View
-    style={[
-      styles.statusBadge,
-      {
-        backgroundColor: statusColor,
-      },
-    ]}
+    style={{
+      flexDirection: "row",
+      marginTop: 12,
+    }}
   >
-    <Text style={styles.statusText}>
-      {status}
-    </Text>
-  </View>
 
-</View>
+    <View
+      style={[
+        styles.statusBadge,
+        {
+          backgroundColor: serviceStatus.color,
+          marginRight: 10,
+        },
+      ]}
+    >
+      <Text style={styles.statusText}>
+        {serviceStatus.text}
+      </Text>
+    </View>
 
-<View style={styles.card}>
-
-  <Text style={styles.sectionTitle}>
-    Customer Information
-  </Text>
-
-  <View style={styles.infoGrid}>
-
-  <InfoTile
-    icon="phone"
-    title="Mobile"
-    value={customer.mobile_number}
-  />
-
-  <InfoTile
-    icon="wifi"
-    title="ISP"
-    value={customer.isp_name}
-  />
-
-  <InfoTile
-    icon="package-variant"
-    title="Plan"
-    value={customer.plan_name}
-  />
-
-  <InfoTile
-    icon="calendar-refresh"
-    title="Renewal"
-    value={customer.renewal_date}
-  />
-
-  <InfoTile
-    icon="calendar-check"
-    title="Expiry"
-    value={customer.expiry_date || "-"}
-  />
-
-  <InfoTile
-    icon="cash"
-    title="Outstanding Due"
-    value={`₹${Number(customer.total_due_amount).toLocaleString()}`}
-    valueColor={
-      Number(customer.total_due_amount) > 0
-        ? "#EF4444"
-        : "#22C55E"
-    }
-  />
-
-</View>
-
-</View>
-
-<View style={styles.card}>
-
-  <Text style={styles.sectionTitle}>
-    Quick Actions
-  </Text>
-
-<View style={styles.actionRow}>
-
-<TouchableOpacity
-  style={styles.receiveButton}
-  onPress={() =>
-    navigation.navigate("ReceivePayment", {
-      customerId: customer.id,
-    })
-  }
->
-
-  <View style={styles.buttonRow}>
-
-    <MaterialCommunityIcons
-      name="cash-fast"
-      size={20}
-      color="#FFF"
-    />
-
-    <Text style={styles.primaryText}>
-      Receive
-    </Text>
+    <View
+      style={[
+        styles.statusBadge,
+        {
+          backgroundColor: billingStatus.color,
+        },
+      ]}
+    >
+      <Text style={styles.statusText}>
+        {billingStatus.text}
+      </Text>
+    </View>
 
   </View>
 
-</TouchableOpacity>
-
-<TouchableOpacity
-  style={styles.primaryButton}
-  onPress={() =>
-    navigation.navigate("SelectPlan", {
-      customerId: customer.id,
-    })
-  }
->
-
-  <View style={styles.buttonRow}>
-
-    <MaterialCommunityIcons
-      name="refresh"
-      size={20}
-      color="#FFF"
-    />
-
-    <Text style={styles.primaryText}>
-      Renew
-    </Text>
-
-  </View>
-
-</TouchableOpacity>
-
 </View>
 
 
-<TouchableOpacity
-  style={styles.secondaryButton}
-  onPress={() =>
-    navigation.navigate(
-      "EditCustomer",
-      {
-        customerId: customer.id,
-      }
-    )
-  }
->
-
-  <Text style={styles.secondaryText}>
-    ✏ Edit Customer
-  </Text>
-
-</TouchableOpacity>
-
-
-  <TouchableOpacity
-style={styles.secondaryButton}
-onPress={()=>
-
-navigation.navigate(
-  "PaymentHistory",
-  {
-    customerId: customer.id,
-    customerName: customer.customer_name,
-  }
-)
-
-}
->
-
-<View style={styles.buttonRow}>
-
-<MaterialCommunityIcons
-  name="history"
-  size={20}
-  color="#FFF"
-/>
-
-<Text style={styles.secondaryText}>
-  Payment History
-</Text>
-
-</View>
-
-</TouchableOpacity>
-
-<TouchableOpacity
-  style={styles.secondaryButton}
-  onPress={() => {
-    if (customer.mobile_number) {
-      Linking.openURL(
-        `tel:${customer.mobile_number}`
-      );
-    }
-  }}
->
-  <View style={styles.buttonRow}>
-
-<MaterialCommunityIcons
-  name="phone"
-  size={20}
-  color="#FFF"
-/>
-
-<Text style={styles.secondaryText}>
-  Call Customer
-</Text>
-
-</View>
-
-</TouchableOpacity>
-
-<TouchableOpacity
-  style={styles.secondaryButton}
-  onPress={() => {
-    if (customer.mobile_number) {
-      const phone = customer.mobile_number.replace(/\D/g, "");
-
-      Linking.openURL(
-        `https://wa.me/91${phone}`
-      );
-    }
-  }}
->
-  <View style={styles.buttonRow}>
-
-<MaterialCommunityIcons
-  name="whatsapp"
-  size={20}
-  color="#FFF"
-/>
-
-<Text style={styles.secondaryText}>
-  WhatsApp Customer
-</Text>
-
-</View>
-
-</TouchableOpacity>
-
-
-  
-
-</View>
 
 <View style={styles.card}>
 
-  <View
-  style={{
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 16,
-  }}
->
-  <MaterialCommunityIcons
-    name="history"
-    size={20}
-    color="#FFFFFF"
-  />
+          <Text style={styles.cardTitle}>
+            Contact Information
+          </Text>
+        
+          <View style={styles.infoRow}>
+            <Ionicons
+              name="call-outline"
+              size={18}
+              color="#4CAF50"
+            />
+            <View style={styles.infoContent}>
+  <Text style={styles.infoLabel}>
+    Mobile Number
+  </Text>
 
-  <Text
-    style={[
-      styles.sectionTitle,
-      { marginBottom: 0, marginLeft: 8 },
-    ]}
-  >
-    Recent Payments
+  <Text style={styles.infoValue}>
+    {customer?.mobile_number ?? "-"}
   </Text>
 </View>
-
-
-  {payments.length === 0 ? (
-
-    <Text style={styles.emptyText}>
-      No payments available.
-    </Text>
-
-  ) : (
-
-    payments
-      .slice(0, 5)
-      .map((payment) => (
-
-        <TouchableOpacity
-  key={payment.id}
-  activeOpacity={0.85}
-  style={styles.paymentRow}
-  onPress={() =>
-    navigation.navigate(
-      "PaymentReceipt",
-      {
-        payment,
-      }
-    )
-  }
->
-
-
-          <View>
-
-            <Text style={styles.paymentAmount}>
-              ₹{Number(payment.amount).toLocaleString()}
-            </Text>
-
-            <Text style={styles.paymentDate}>
-              {String(
-                payment.payment_date
-              ).split("T")[0]}
-            </Text>
 
           </View>
 
-          <View
-            style={{
-              alignItems: "flex-end",
-            }}
+          <View style={styles.infoRow}>
+            <Ionicons
+              name="location-outline"
+              size={18}
+              color="#03A9F4"
+            />
+            <View style={styles.infoContent}>
+  <Text style={styles.infoLabel}>
+    Installation Address
+  </Text>
+
+  <Text style={styles.infoValue}>
+    {customer?.address ?? "-"}
+  </Text>
+</View>
+
+          </View>
+
+          <View style={styles.infoRow}>
+            <Ionicons
+              name="wifi-outline"
+              size={18}
+              color="#9C27B0"
+            />
+            <View style={styles.infoContent}>
+  <Text style={styles.infoLabel}>
+    ISP Provider
+  </Text>
+
+  <Text style={styles.infoValue}>
+    {customer?.isp_name ?? "-"}
+  </Text>
+</View>
+
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>
+            Current Plan
+          </Text>
+
+          <View style={styles.planContainer}>
+            <Text style={styles.planName}>
+              {customer?.plan_name || "-"}
+            </Text>
+
+            <Text style={styles.planPrice}>
+              ₹{customer?.plan_amount ?? 0}
+            </Text>
+          </View>
+
+          <View style={styles.planRow}>
+            <Text style={styles.planLabel}>
+              Validity
+            </Text>
+
+            <Text style={styles.planValue}>
+  {customer?.plan_validity ?? 0} Days
+</Text>
+
+          </View>
+
+          <View style={styles.planRow}>
+            <Text style={styles.planLabel}>
+              Renewal Date
+            </Text>
+
+            <Text style={styles.planValue}>
+{customer?.renewal_date
+  ? formatDate(customer.renewal_date)
+  : "-"}
+            </Text>
+          </View>
+
+          <View style={styles.planRow}>
+            <Text style={styles.planLabel}>
+              Expiry Date
+            </Text>
+
+            <Text style={styles.planValue}>
+              {customer?.expiry_date
+  ? formatDate(customer.expiry_date)
+  : "-"}
+
+            </Text>
+          </View>
+        </View>
+
+<View style={styles.card}>
+
+  <Text style={styles.cardTitle}>
+    Billing Summary
+  </Text>
+
+  <View style={styles.summaryTop}>
+
+    <Text style={styles.summaryHeading}>
+      Outstanding Due
+    </Text>
+
+    <Text
+      style={[
+        styles.summaryAmount,
+        {
+          color:
+            Number(customer?.total_due_amount ?? 0) > 0
+              ? "#EF4444"
+              : "#22C55E",
+        },
+      ]}
+    >
+      ₹{Number(customer?.total_due_amount ?? 0).toLocaleString()}
+    </Text>
+
+    <Text style={styles.summaryStatus}>
+      {Number(customer?.total_due_amount ?? 0) > 0
+        ? "Payment Pending"
+        : "Fully Paid"}
+    </Text>
+
+  </View>
+
+  <View style={styles.summaryDivider} />
+
+
+<View style={styles.summaryItem}>
+  <View>
+    <Text style={styles.summaryItemLabel}>
+      Lifetime Paid
+    </Text>
+
+    <Text style={styles.summaryItemValue}>
+      ₹{Number(customer?.total_paid_amount ?? 0).toLocaleString()}
+    </Text>
+  </View>
+
+  <Ionicons
+    name="wallet-outline"
+    size={24}
+    color="#22C55E"
+  />
+</View>
+
+<View style={styles.summaryItem}>
+  <View>
+    <Text style={styles.summaryItemLabel}>
+      Last Payment
+    </Text>
+
+    <Text style={styles.summaryItemValue}>
+      {customer?.payment_date
+        ? formatDate(customer.payment_date)
+        : "-"}
+    </Text>
+  </View>
+
+  <Ionicons
+    name="calendar-outline"
+    size={24}
+    color="#60A5FA"
+  />
+</View>
+</View>
+
+
+        
+
+        <View style={styles.quickActions}>
+          <TouchableOpacity
+            style={styles.quickButton}
+            onPress={callCustomer}
           >
+            <Ionicons
+              name="call"
+              size={20}
+              color="#fff"
+            />
 
-            <Text
-              style={styles.paymentMode}
-            >
-              {payment.payment_mode}
+            <Text style={styles.quickButtonText}>
+              Call
             </Text>
+          </TouchableOpacity>
 
-          </View>
+          <TouchableOpacity
+            style={[
+              styles.quickButton,
+              { backgroundColor: "#25D366" },
+            ]}
+            onPress={whatsappCustomer}
+          >
+            <Ionicons
+              name="logo-whatsapp"
+              size={20}
+              color="#fff"
+            />
 
-        </TouchableOpacity>
+            <Text style={styles.quickButtonText}>
+              WhatsApp
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-      ))
 
-  )}
+        {/* Payment History */}
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>
+            Payment History
+          </Text>
+
+          {payments.length === 0 ? (
+            <Text style={styles.emptyText}>
+              No payment history found.
+            </Text>
+          ) : (
+            payments.map((item: any, index: number) => (
+              <View
+                key={item.id ?? index}
+                style={styles.paymentItem}
+              >
+
+<View style={{ flex: 1 }}>
+
+  <Text style={styles.paymentAmount}>
+    ₹{Number(item.amount ?? 0).toFixed(0)}
+  </Text>
+
+  <View
+    style={{
+      flexDirection: "row",
+      marginTop: 6,
+      alignItems: "center",
+    }}
+  >
+    <Ionicons
+      name="calendar-outline"
+      size={14}
+      color="#94A3B8"
+    />
+
+    <Text
+      style={[
+        styles.paymentDate,
+        { marginLeft: 6 },
+      ]}
+    >
+      {item.payment_date
+        ? formatDate(item.payment_date)
+        : "-"}
+    </Text>
+  </View>
+
+  <View
+    style={{
+      flexDirection: "row",
+      marginTop: 4,
+      alignItems: "center",
+    }}
+  >
+    <Ionicons
+      name="card-outline"
+      size={14}
+      color="#D4AF37"
+    />
+
+    <Text
+      style={[
+        styles.paymentMode,
+        { marginLeft: 6 },
+      ]}
+    >
+      {item.payment_mode ?? "Cash"}
+    </Text>
+  </View>
 
 </View>
 
-</ScrollView>
+<Ionicons
+  name="checkmark-circle"
+  size={28}
+  color="#22C55E"
+/>
 
-</SafeAreaView>
+                
+              </View>
+            ))
+          )}
+        </View>
+        
+          
 
-);
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>
+  Technical Details
+</Text>
 
-}
+<View style={styles.detailBlock}>
+  <Text style={styles.detailLabel}>Customer ID</Text>
+  <Text style={styles.detailValue}>
+    {customer?.customer_id ?? "-"}
+  </Text>
+</View>
 
-function InfoTile({
-  icon,
-  title,
-  value,
-  valueColor = "#FFFFFF",
-}: {
-  icon: any;
-  title: string;
-  value?: string;
-  valueColor?: string;
-}) {
-  return (
-    <View style={styles.infoTile}>
+<View style={styles.detailBlock}>
+  <Text style={styles.detailLabel}>Portal Password</Text>
 
-      <MaterialCommunityIcons
-        name={icon}
+  <View style={styles.passwordRow}>
+    <Text style={styles.detailValue}>
+      {showPassword
+        ? customer?.portal_password ?? "-"
+        : "••••••••"}
+    </Text>
+
+    <TouchableOpacity
+      onPress={() => setShowPassword(!showPassword)}
+    >
+      <Ionicons
+        name={
+          showPassword
+            ? "eye-off-outline"
+            : "eye-outline"
+        }
         size={20}
-        color="#60A5FA"
+        color="#D4AF37"
       />
+    </TouchableOpacity>
+  </View>
+</View>
 
-      <Text style={styles.infoTitle}>
-        {title}
-      </Text>
+<View style={styles.detailBlock}>
+  <Text style={styles.detailLabel}>ISP</Text>
+  <Text style={styles.detailValue}>
+    {customer?.isp_name ?? "-"}
+  </Text>
+</View>
 
-      <Text
-        numberOfLines={2}
-        style={[
-          styles.infoValue,
-          {
-            color: valueColor,
-          },
-        ]}
-      >
-        {value || "-"}
-      </Text>
+<View style={styles.detailBlock}>
+  <Text style={styles.detailLabel}>Serial Number</Text>
+  <Text style={styles.detailValue}>
+    {customer?.serial_number ?? "-"}
+  </Text>
+</View>
 
-    </View>
+<View style={styles.detailBlock}>
+  <Text style={styles.detailLabel}>Copy Number</Text>
+  <Text style={styles.detailValue}>
+    {customer?.copy_number ?? "-"}
+  </Text>
+</View>
+
+<View style={styles.detailBlock}>
+  <Text style={styles.detailLabel}>Installation Date</Text>
+  <Text style={styles.detailValue}>
+    {customer?.installation_date
+      ? formatDate(customer.installation_date)
+      : "-"}
+  </Text>
+</View>
+
+<View style={styles.detailBlock}>
+  <Text style={styles.detailLabel}>Created</Text>
+  <Text style={styles.detailValue}>
+    {customer?.created_at
+      ? formatDate(customer.created_at)
+      : "-"}
+  </Text>
+</View>
+
+<View
+  style={[
+    styles.detailBlock,
+    { borderBottomWidth: 0 },
+  ]}
+>
+  <Text style={styles.detailLabel}>Updated</Text>
+  <Text style={styles.detailValue}>
+    {customer?.updated_at
+      ? formatDate(customer.updated_at)
+      : "-"}
+  </Text>
+</View>
+
+
+          
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>
+            Notes
+          </Text>
+
+          <Text style={styles.notesText}>
+            {customer?.remarks ??
+              customer?.notes ??
+              "No notes available."}
+          </Text>
+        </View>
+
+        {/* Action Buttons */}
+
+        <View style={styles.actionContainer}>
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: "#2E7D32" }]}
+            onPress={() =>
+              navigation.navigate("ReceivePayment", {
+                customerId: customer?.id,
+              })
+            }
+          >
+            <Ionicons name="cash-outline" size={20} color="#fff" />
+            <Text style={styles.actionButtonText}>Receive Payment</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: "#1565C0" }]}
+            onPress={() =>
+              navigation.navigate("RenewCustomer", {
+                customerId: customer?.id,
+              })
+            }
+          >
+            <Ionicons name="refresh-outline" size={20} color="#fff" />
+            <Text style={styles.actionButtonText}>Renew</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: "#F57C00" }]}
+            onPress={() =>
+              navigation.navigate("EditCustomer", {
+                customerId: customer?.id,
+              })
+            }
+          >
+            <Ionicons name="create-outline" size={20} color="#fff" />
+            <Text style={styles.actionButtonText}>Edit</Text>
+          </TouchableOpacity>
+          
+        </View>
+
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
-function DetailRow({
-  label,
-  value,
-  valueColor = "#FFFFFF",
-}: {
-  label: string;
-  value?: string;
-  valueColor?: string;
-}) {
-
-  return (
-
-    <View style={styles.row}>
-
-      <Text style={styles.label}>
-        {label}
-      </Text>
-
-      <Text
-        style={[
-          styles.value,
-          {
-            color: valueColor,
-          },
-        ]}
-      >
-        {value || "-"}
-      </Text>
-
-    </View>
-
-  );
-
-}
-
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0F172A",
-    paddingHorizontal: 16,
+    backgroundColor: "#101010",
   },
 
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: "#101010",
   },
 
-  loadingText: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "600",
+statusBadge: {
+  borderRadius: 16,
+  paddingHorizontal: 14,
+  paddingVertical: 7,
+},
+
+
+  statusActive: {
+    backgroundColor: "#2E7D32",
   },
 
-  errorText: {
-    color: "#EF4444",
-    fontSize: 18,
-    fontWeight: "700",
-  },
-
-  profileCard: {
-    backgroundColor: "#1E293B",
-    borderRadius: 24,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    alignItems: "center",
-    marginTop: 10,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-
-  name: {
-    color: "#FFFFFF",
-    fontSize: 24,
-    fontWeight: "800",
-  },
-
-  customerId: {
-    color: "#94A3B8",
-    marginTop: 6,
-    fontSize: 15,
-  },
-
-  statusBadge: {
-    marginTop: 16,
-    borderRadius: 999,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
+  statusExpired: {
+    backgroundColor: "#C62828",
   },
 
   statusText: {
-    color: "#FFFFFF",
+    color: "#fff",
     fontWeight: "700",
-    fontSize: 13,
   },
 
-  card: {
-    backgroundColor: "#1E293B",
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 18,
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
+card: {
+  backgroundColor: "#181F2E",
 
-  sectionTitle: {
-    color: "#FFFFFF",
+  marginHorizontal: 16,
+  marginBottom: 18,
+
+  borderRadius: 18,
+
+  paddingHorizontal: 18,
+  paddingVertical: 18,
+
+  borderWidth: 1,
+  borderColor: "#222E43",
+},
+
+
+cardTitle: {
+  color: "#F4C430",
     fontSize: 18,
     fontWeight: "700",
-    marginBottom: 16,
+    marginBottom: 14,
   },
 
-infoGrid:{
-  flexDirection:"row",
-  flexWrap:"wrap",
-  justifyContent:"space-between",
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+
+infoContent: {
+  flex: 1,
+  marginLeft: 12,
 },
 
-infoTile:{
-  width:"48%",
-  backgroundColor:"#334155",
-  borderRadius:14,
-  padding:14,
-  marginBottom:12,
+infoLabel: {
+  color: "#94A3B8",
+  fontSize: 12,
+  marginBottom: 2,
 },
 
-infoTitle:{
-  color:"#94A3B8",
-  fontSize:12,
-  marginTop:8,
+infoValue: {
+  color: "#FFFFFF",
+  fontSize: 16,
+  fontWeight: "600",
 },
 
-infoValue:{
-  color:"#FFFFFF",
-  fontSize:15,
-  fontWeight:"700",
-  marginTop:4,
-},
-
-  row: {
+  planContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
+    marginBottom: 14,
+  },
+
+planValue: {
+  color: "#FFFFFF",
+  fontSize: 15,
+  fontWeight: "700",
+},
+
+  planName: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "600",
+  },
+
+  planPrice: {
+    color: "#4CAF50",
+    fontWeight: "700",
+    fontSize: 18,
+  },
+
+  planRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginVertical: 6,
+  },
+
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginVertical: 7,
+  },
+
+summaryLabel: {
+  color: "#CBD5E1",
+  fontSize: 15,
+  fontWeight: "600",
+},
+
+planLabel: {
+  color: "#CBD5E1",
+  fontSize: 15,
+  fontWeight: "600",
+},
+
+summaryValue: {
+  color: "#FFFFFF",
+  fontSize: 17,
+  fontWeight: "700",
+},
+
+  quickActions: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    marginHorizontal: 16,
+    marginBottom: 18,
+  },
+
+  quickButton: {
+    flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "#1976D2",
+    borderRadius: 10,
     paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#334155",
+    paddingHorizontal: 22,
   },
 
-  label: {
-    color: "#94A3B8",
-    fontSize: 15,
-    fontWeight: "600",
-    flex: 1,
-  },
-
-  value: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "700",
-    flex: 1,
-    textAlign: "right",
-  },
-
-receiveButton:{
-  width:"48%",
-  backgroundColor:"#16A34A",
-  borderRadius:14,
-  paddingVertical:15,
-  alignItems:"center",
-  marginBottom:12,
-},
-
-  primaryButton: {
-    width:"48%",
-    backgroundColor: "#2563EB",
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginBottom: 12,
-  },
-
-  primaryText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-
-  secondaryButton: {
-    backgroundColor: "#334155",
-    borderRadius: 14,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginBottom: 12,
-  },
-
-actionRow:{
-  flexDirection:"row",
-  justifyContent:"space-between",
-  marginBottom:12,
-},
-
-buttonRow:{
-  flexDirection:"row",
-  alignItems:"center",
-  justifyContent:"center",
-},
-
-secondaryText:{
-  marginLeft:10,
-    color: "#FFFFFF",
-    fontSize: 16,
+  quickButtonText: {
+    color: "#fff",
+    marginLeft: 8,
     fontWeight: "600",
   },
 
-  paymentRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#334155",
-  },
+paymentItem: {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "center",
+  backgroundColor: "#212A3B",
+  borderRadius: 18,
+  paddingHorizontal: 18,
+  paddingVertical: 16,
+  marginBottom: 14,
 
-  paymentAmount: {
-    color: "#22C55E",
-    fontSize: 17,
-    fontWeight: "700",
-  },
+  borderWidth: 1,
+  borderColor: "#2D3A52",
+},
 
-  paymentDate: {
-    color: "#94A3B8",
-    fontSize: 13,
-    marginTop: 4,
-  },
 
-  paymentMode: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-    fontSize: 14,
-  },
+paymentAmount: {
+  color: "#FFFFFF",
+  fontSize: 24,
+  fontWeight: "700",
+},
+
+paymentDate: {
+  color: "#94A3B8",
+  fontSize: 14,
+},
+
+paymentMode: {
+  color: "#D4AF37",
+  fontSize: 14,
+  fontWeight: "600",
+},
 
   emptyText: {
-    color: "#94A3B8",
+    color: "#888",
     textAlign: "center",
     paddingVertical: 18,
+  },
+
+  notesText: {
+    color: "#ddd",
+    lineHeight: 22,
     fontSize: 15,
   },
-});
 
+  actionContainer: {
+    marginHorizontal: 16,
+    marginBottom: 32,
+    gap: 12,
+  },
+
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    paddingVertical: 15,
+  },
+
+  actionButtonText: {
+    color: "#fff",
+    fontWeight: "700",
+    marginLeft: 8,
+    fontSize: 15,
+  },
+
+heroCard: {
+  backgroundColor: "#172033",
+  marginHorizontal: 16,
+  marginTop: 16,
+  marginBottom: 12,
+  borderRadius: 18,
+
+  paddingHorizontal: 18,
+  paddingVertical: 16,
+
+  borderWidth: 1,
+  borderColor: "#22304A",
+},
+
+
+heroName: {
+  color: "#FFFFFF",
+  fontSize: 22,
+  fontWeight: "800",
+},
+
+
+heroId: {
+  color: "#A7B0C0",
+  fontSize: 14,
+  marginTop: 6,
+},
+
+
+heroISP: {
+  color: "#D4AF37",
+  fontSize: 15,
+  fontWeight: "700",
+  marginTop: 8,
+},
+
+summaryBlock: {
+  alignItems: "center",
+  paddingVertical: 10,
+},
+
+summaryHeading: {
+  color: "#CBD5E1",
+  fontSize: 15,
+  fontWeight: "600",
+},
+
+summaryAmount: {
+  fontSize: 34,
+  fontWeight: "800",
+  marginTop: 8,
+},
+
+summaryStatus: {
+  color: "#94A3B8",
+  fontSize: 14,
+  marginTop: 6,
+},
+
+summaryDivider: {
+  height: 1,
+  backgroundColor: "#2A3447",
+  marginVertical: 16,
+},
+
+detailBlock: {
+  paddingVertical: 14,
+  borderBottomWidth: 1,
+  borderBottomColor: "#2F3A4E",
+},
+
+detailLabel: {
+  color: "#94A3B8",
+  fontSize: 12,
+  fontWeight: "700",
+  letterSpacing: 0.5,
+  marginBottom: 6,
+  textTransform: "uppercase",
+},
+
+detailValue: {
+  color: "#FFFFFF",
+  fontSize: 17,
+  fontWeight: "700",
+},
+
+passwordRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+},
+
+summaryTop: {
+  alignItems: "center",
+  paddingVertical: 8,
+},
+
+summaryItem: {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "center",
+  marginTop: 14,
+},
+
+summaryItemLabel: {
+  color: "#94A3B8",
+  fontSize: 13,
+},
+
+summaryItemValue: {
+  color: "#FFFFFF",
+  fontSize: 18,
+  fontWeight: "700",
+  marginTop: 2,
+},
+
+
+});

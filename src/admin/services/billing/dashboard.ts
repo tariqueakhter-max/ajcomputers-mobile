@@ -1,8 +1,30 @@
 // src/admin/services/adminAnalyticsService.ts
 
 import { supabase } from "../../../lib/supabase";
+
+function todayIso() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function toNumber(value: any, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+const customersQuery = () =>
+  supabase.from("billing_customers");
+
+const paymentsQuery = () =>
+  supabase.from("billing_payments");
+
+const ticketsQuery = () =>
+  supabase.from("support_tickets");
+
+const announcementsQuery = () =>
+  supabase.from("announcements");
+
 export async function getAnalytics() {
-  const today = new Date().toISOString().split("T")[0];
+const today = todayIso();
 
   const [
     customers,
@@ -11,7 +33,7 @@ export async function getAnalytics() {
     tickets,
     announcements,
   ] = await Promise.all([
-    supabase.from("billing_customers").select("*"),
+customersQuery().select("*"),
     supabase
       .from("billing_payments")
       .select("*")
@@ -30,26 +52,26 @@ export async function getAnalytics() {
   return {
     totalCustomers: customerList.length,
 
-    activeCustomers: customerList.filter(
-      c => Number(c.total_due_amount || 0) === 0
+activeCustomers: customerList.filter(
+      c => toNumber(c.total_due_amount) === 0
     ).length,
 
-    dueCustomers: customerList.filter(
-      c => Number(c.total_due_amount || 0) > 0
+dueCustomers: customerList.filter(
+      c => toNumber(c.total_due_amount) > 0
     ).length,
 
-    totalRevenue: paymentList.reduce(
-      (sum, p) => sum + Number(p.amount || 0),
+totalRevenue: paymentList.reduce(
+      (sum, p) => sum + toNumber(p.amount),
       0
     ),
 
-    todayRevenue: todayPayments.reduce(
-      (sum, p) => sum + Number(p.amount || 0),
+todayRevenue: todayPayments.reduce(
+      (sum, p) => sum + toNumber(p.amount),
       0
     ),
 
-    totalDue: customerList.reduce(
-      (sum, c) => sum + Number(c.total_due_amount || 0),
+totalDue: customerList.reduce(
+      (sum, c) => sum + toNumber(c.total_due_amount),
       0
     ),
 

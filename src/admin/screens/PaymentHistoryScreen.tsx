@@ -1,3 +1,8 @@
+import {
+  subscribePayments,
+  unsubscribeChannel,
+} from "../services/realtimeService";
+
 import React, {
   useEffect,
   useState,
@@ -28,6 +33,10 @@ import {
 useNavigation,
 } from "@react-navigation/native";
 
+import {
+  formatDateTime,
+} from "../../utils/dateUtils";
+
 export default function PaymentHistoryScreen() {
 
   const route = useRoute<any>();
@@ -55,11 +64,35 @@ const totalPaid =
 
   );
 
-  useEffect(() => {
+useEffect(() => {
 
-    loadPayments();
+  loadPayments();
 
-  }, []);
+  let refreshTimer: ReturnType<typeof setTimeout>;
+
+  const paymentChannel =
+    subscribePayments(() => {
+
+      clearTimeout(refreshTimer);
+
+      refreshTimer = setTimeout(() => {
+
+        loadPayments();
+
+      }, 300);
+
+    });
+
+  return () => {
+
+    clearTimeout(refreshTimer);
+
+    unsubscribeChannel(paymentChannel);
+
+  };
+
+}, []);
+
 
 async function loadPayments() {
 
@@ -79,7 +112,10 @@ async function loadPayments() {
 
     }
 
-    setPayments(data ?? []);
+    const latest = data ?? [];
+
+setPayments(latest);
+
 
   } catch (e) {
 
@@ -139,8 +175,8 @@ style={styles.summaryAmount}
 style={styles.summaryCount}
 >
 
-{payments.length}
-Payments
+{payments.length} Payment
+{payments.length === 1 ? "" : "s"}
 
 </Text>
 
@@ -193,14 +229,43 @@ alignItems:"center",
 ₹{Number(item.amount).toLocaleString()}
 </Text>
 
-<Text style={styles.date}>
-{String(item.payment_date)
-.split("T")[0]}
+{item.customer_name && (
+
+<Text
+style={styles.customerName}
+>
+
+{item.customer_name}
+
 </Text>
 
-<Text style={styles.mode}>
+)}
+
+<Text style={styles.date}>
+  {formatDateTime(item.payment_date)}
+</Text>
+
+<View
+style={[
+styles.modeBadge,
+{
+backgroundColor:
+item.payment_mode === "Cash"
+? "#14532D"
+: item.payment_mode === "UPI"
+? "#1E3A8A"
+: item.payment_mode === "Online"
+? "#581C87"
+: "#334155",
+},
+]}
+>
+
+<Text style={styles.modeText}>
 {item.payment_mode}
 </Text>
+
+</View>
 
 </View>
 
@@ -212,7 +277,7 @@ style={styles.receiptBadge}
 style={styles.receiptText}
 >
 
-Receipt →
+View Receipt
 
 </Text>
 
@@ -315,6 +380,27 @@ borderRadius:20,
 },
 
 receiptText:{
+color:"#FFFFFF",
+fontWeight:"700",
+fontSize:13,
+},
+
+customerName:{
+color:"#FFFFFF",
+fontSize:16,
+fontWeight:"700",
+marginTop:6,
+},
+
+modeBadge:{
+alignSelf:"flex-start",
+paddingHorizontal:12,
+paddingVertical:5,
+borderRadius:20,
+marginTop:8,
+},
+
+modeText:{
 color:"#FFFFFF",
 fontWeight:"700",
 fontSize:13,

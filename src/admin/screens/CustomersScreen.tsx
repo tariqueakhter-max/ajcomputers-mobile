@@ -1,5 +1,7 @@
 // Part 1/2
 // src/admin/screens/CustomersScreen.tsx
+
+import LoadingOverlay from "../../ui/LoadingOverlay";
 import { testSupabaseConnection } from "../../lib/supabase";
 
 import {
@@ -12,7 +14,7 @@ import React, { useCallback, useEffect, useState } from "react";
 
 import {
   SafeAreaView,
-  ActivityIndicator,
+  Linking,
   View,
   Text,
   TextInput,
@@ -20,7 +22,6 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  ScrollView,
 } from "react-native";
 
 import {
@@ -32,19 +33,25 @@ import {
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 
-import { supabase } from "../../lib/supabase";
-
 import {
   subscribeCustomers,
   subscribePayments,
   unsubscribeChannel,
 } from "../services/realtimeService";
 
+import {
+  getCustomerStatus,
+  formatDate,
+} from "../../utils/dateUtils";
+
 
 export default function CustomersScreen() {
 
-  const [customers, setCustomers] = useState<any[]>([]);
+const [customers, setCustomers] = useState<any[]>([]);
 const [search, setSearch] =
+  useState("");
+
+const [debouncedSearch, setDebouncedSearch] =
   useState("");
 
 const [filteredCustomers, setFilteredCustomers] =
@@ -52,63 +59,80 @@ const [filteredCustomers, setFilteredCustomers] =
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+const navigation = useNavigation<any>();
+const route = useRoute<any>();
+const dashboardFilter = route.params?.filter ?? "all";
+
+const loadCustomers = useCallback(async () => {
+
+
+  try {
+
+    if (customers.length === 0) {
+      setLoading(true);
+    }
+
+    const data = await getCustomers();
+
+const list = data ?? [];
+
+setCustomers(list);
+
+if (debouncedSearch.length === 0) {
+  setFilteredCustomers(list);
+}
+
+  } catch (e) {
+
+    console.error("CustomersScreen:", e);
+  } finally {
+    setLoading(false);
+    setRefreshing(false);
+  }
+}, [customers.length, debouncedSearch]);
+
+
+const onRefresh = async () => {
+  setRefreshing(true);
+  await loadCustomers();
+  setRefreshing(false);
+};
+
 useEffect(() => {
   testSupabaseConnection();
   loadCustomers();
-
-  const customerChannel = subscribeCustomers(() => {
-    loadCustomers();
-  });
-
-  const paymentChannel = subscribePayments(() => {
-    loadCustomers();
-  });
-
-  return () => {
-    unsubscribeChannel(customerChannel);
-    unsubscribeChannel(paymentChannel);
-  };
 }, [loadCustomers]);
 
-  const loadCustomers = useCallback(async () => {
+useEffect(() => {
 
+const timer = setTimeout(() => {
 
-try {
-  setLoading(true);
+  setDebouncedSearch(search.trim());
 
-  const data = await getCustomers();
+}, 400);
 
-  setCustomers(data || []);
-  setFilteredCustomers(data || []);
+  return () => {
 
-} catch (e) {
-  console.error(e);
-} finally {
-  setLoading(false);
-}
+    clearTimeout(timer);
 
-}, []);
-
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await loadCustomers();
-    setRefreshing(false);
   };
+
+}, [search]);
 
 
 useEffect(() => {
 
   async function doSearch() {
 
-    const results = !search.trim()
-  ? customers
-  : await searchCustomers(search);
+const query = debouncedSearch.trim().toLowerCase();
+
+const results =
+  query.length >= 2
+    ? await searchCustomers(query)
+    : customers;
 
 
-
-    let filtered = results;
-
+let filtered = [...results];
 switch (dashboardFilter) {
 
 case "renewed_today":
@@ -141,26 +165,6 @@ case "renewed_this_month":
 
     const renewal = new Date(c.renewal_date);
     const today = new Date();
-
-if (loading) {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <ActivityIndicator
-          size="large"
-          color="#2563EB"
-        />
-      </View>
-    </SafeAreaView>
-  );
-}
-
 
     return (
       renewal.getMonth() === today.getMonth() &&
@@ -248,19 +252,34 @@ case "next_7_days":
 
   case "active":
     filtered = results.filter(
-      (c) => getStatus(c) === "Active"
+      (c) =>
+  getCustomerStatus(
+    c.expiry_date,
+    Number(c.total_due_amount)
+  ).status === "Active"
+
     );
     break;
 
   case "due":
     filtered = results.filter(
-      (c) => getStatus(c) === "Due"
+      (c) =>
+  getCustomerStatus(
+    c.expiry_date,
+    Number(c.total_due_amount)
+  ).status === "Due"
+
     );
     break;
 
 case "inactive":
   filtered = results.filter(
-    (c) => getStatus(c) === "Expired"
+    (c) =>
+  getCustomerStatus(
+    c.expiry_date,
+    Number(c.total_due_amount)
+  ).status === "Expired"
+
   );
   break;
 
@@ -312,7 +331,12 @@ case "expired_last_7_days":
 
   case "expired":
     filtered = results.filter(
-      (c) => getStatus(c) === "Expired"
+      (c) =>
+  getCustomerStatus(
+    c.expiry_date,
+    Number(c.total_due_amount)
+  ).status === "Expired"
+
     );
     break;
 
@@ -330,69 +354,39 @@ case "expired_last_7_days":
 
 }
 
-setFilteredCustomers(filtered);
-
+setFilteredCustomers(filtered ?? []);
 
   }
 
-  doSearch();
-
+void doSearch();
 }, [
-  search,
+  debouncedSearch,
   customers,
   dashboardFilter,
 ]);
 
+useEffect(() => {
+  let refreshTimer: ReturnType<typeof setTimeout>;
 
-function getStatus(customer: any) {
+  const refresh = () => {
+    clearTimeout(refreshTimer);
 
-  const today = new Date();
+    refreshTimer = setTimeout(() => {
+      loadCustomers();
+    }, 300);
+  };
 
-  today.setHours(0, 0, 0, 0);
+  const customerChannel = subscribeCustomers(refresh);
+  const paymentChannel = subscribePayments(refresh);
 
-  if (customer.expiry_date) {
+  return () => {
+    clearTimeout(refreshTimer);
+    unsubscribeChannel(customerChannel);
+    unsubscribeChannel(paymentChannel);
+  };
+}, [loadCustomers]);
 
-    const expiry = new Date(customer.expiry_date);
-
-    expiry.setHours(0, 0, 0, 0);
-
-    if (expiry < today) {
-      return "Expired";
-    }
-
-  }
-
-  if (Number(customer.total_due_amount || 0) > 0) {
-    return "Due";
-  }
-
-  return "Active";
-
-}
-
-  function statusColor(status: string) {
-    switch (status) {
-      case "Active":
-        return "#22c55e";
-
-      case "Due":
-        return "#f59e0b";
-
-      case "Expired":
-        return "#ef4444";
-
-      default:
-        return "#64748b";
-    }
-  }
-
-const navigation = useNavigation<any>();
-const route = useRoute<any>();
-
-const dashboardFilter =
-  route.params?.filter ?? "all";
-
-function openCustomer(customer: any) {
+const openCustomer = useCallback((customer: any) => {
 
   navigation.navigate(
     "CustomerDetails",
@@ -401,24 +395,29 @@ function openCustomer(customer: any) {
     }
   );
 
-}
+},
+[navigation]
+);
 
-
-  const renderCustomer = ({ item }: any) => {
-    const status = getStatus(item);
+const renderCustomer = useCallback(({ item }: { item: any }) => {
+const { status, color } = getCustomerStatus(
+  item.expiry_date,
+  Number(item.total_due_amount)
+);
 
     return (
       <TouchableOpacity
-        activeOpacity={0.9}
+  activeOpacity={0.92}
         onPress={() => openCustomer(item)}
         style={styles.card}
       >
-        <View
+        
+<View
   style={{
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 8,
+    alignItems: "center",
+    marginBottom: 10,
   }}
 >
 
@@ -428,6 +427,7 @@ function openCustomer(customer: any) {
     paddingRight: 10,
   }}
 >
+
 
   <View style={{ flex: 1 }}>
 
@@ -445,30 +445,81 @@ function openCustomer(customer: any) {
             style={[
               styles.statusBadge,
               {
-                backgroundColor: statusColor(status),
+                backgroundColor: color,
               },
             ]}
           >
             <Text style={styles.statusText}>
-              {status}
-            </Text>
+  {status === "Active"
+    ? "🟢 Active"
+    : status === "Due"
+    ? "🟡 Due"
+    : "🔴 Inactive"}
+</Text>
+
           </View>
         </View>
 
         <View style={styles.divider} />
 
-        <Text style={styles.info}>
-          📞 {item.mobile_number || "-"}
-        </Text>
+        <View style={styles.infoBlock}>
 
-        <Text style={styles.info}>
-          📍 {item.address || "-"}
-        </Text>
+  <View style={styles.infoRow}>
+    <MaterialCommunityIcons
+      name="phone"
+      size={16}
+      color="#22C55E"
+    />
+    <Text style={styles.infoText}>
+      {item.mobile_number || "-"}
+    </Text>
+  </View>
+
+  <View style={styles.infoRow}>
+    <MaterialCommunityIcons
+      name="map-marker"
+      size={16}
+      color="#F59E0B"
+    />
+    <Text
+      style={styles.infoText}
+      numberOfLines={1}
+    >
+      {item.address || "-"}
+    </Text>
+  </View>
+
+  <View style={styles.infoRow}>
+    <MaterialCommunityIcons
+      name="calendar"
+      size={16}
+      color="#3B82F6"
+    />
+    <Text style={styles.infoText}>
+      {item.expiry_date
+        ? formatDate(item.expiry_date)
+        : "-"}
+    </Text>
+  </View>
+
+</View>
 
         
 <View style={styles.bottomRow}>
 
-  <View style={styles.planBadge}>
+<View
+style={[
+styles.planBadge,
+{
+backgroundColor:
+status === "Active"
+? "#166534"
+: status === "Due"
+? "#B45309"
+: "#7F1D1D",
+},
+]}
+>
     <Text style={styles.planText}>
       {item.plan_name || "No Plan"}
     </Text>
@@ -485,15 +536,56 @@ function openCustomer(customer: any) {
       },
     ]}
   >
-    ₹{Number(item.total_due_amount || 0).toLocaleString()}
+    ₹{(Number(item.total_due_amount) || 0).toLocaleString()} Due
+
   </Text>
 
 </View>
 
 <View style={styles.actionsRow}>
 
+<TouchableOpacity
+  style={[
+  styles.smallButton,
+  { backgroundColor:"#2563EB" }
+]}
+
+  onPress={() =>
+    Linking.openURL(
+      `tel:${item.mobile_number}`
+    )
+  }
+>
+  <MaterialCommunityIcons
+    name="phone"
+    size={18}
+    color="#FFFFFF"
+  />
+</TouchableOpacity>
+
+<TouchableOpacity
+style={[
+  styles.smallButton,
+  { backgroundColor:"#22C55E" }
+]}
+  onPress={() =>
+    Linking.openURL(
+      `https://wa.me/91${item.mobile_number}`
+    )
+  }
+>
+  <MaterialCommunityIcons
+    name="whatsapp"
+    size={18}
+    color="#FFFFFF"
+  />
+</TouchableOpacity>
+
   <TouchableOpacity
-    style={styles.smallButton}
+style={[
+  styles.smallButton,
+  { backgroundColor:"#F59E0B" }
+]}
     onPress={() =>
       navigation.navigate(
         "ReceivePayment",
@@ -512,14 +604,19 @@ function openCustomer(customer: any) {
   </TouchableOpacity>
 
   <TouchableOpacity
-    style={styles.smallButton}
+    style={[
+  styles.smallButton,
+  { backgroundColor:"#8B5CF6" }
+]}
+
     onPress={() =>
       navigation.navigate(
-        "SelectPlan",
-        {
-          customerId: item.id,
-        }
-      )
+  "RenewCustomer",
+  {
+    customerId: item.id,
+  }
+)
+
     }
   >
     <MaterialCommunityIcons
@@ -531,7 +628,11 @@ function openCustomer(customer: any) {
   </TouchableOpacity>
 
   <TouchableOpacity
-    style={styles.smallButton}
+    style={[
+  styles.smallButton,
+  { backgroundColor:"#EF4444" }
+]}
+
     onPress={() =>
       openCustomer(item)
     }
@@ -550,32 +651,36 @@ function openCustomer(customer: any) {
 
       </TouchableOpacity>
     );
-  };
+}, [
+  navigation,
+  openCustomer,
+]);
 
-  return (
-    <SafeAreaView style={styles.container}>
-      
+
+  if (loading) {
+  return <LoadingOverlay text="Loading Customers..." />;
+}
+
+return (
+  <SafeAreaView style={styles.container}>
+
 <View style={styles.hero}>
 
 <Text style={styles.title}>
 Customers
 </Text>
 
-<Text
-style={{
-color:"#94A3B8",
-marginTop:4,
-}}
->
-{filteredCustomers.length} Customers
+<Text style={styles.subtitle}>
+{filteredCustomers.length.toLocaleString()} Registered Customers
 </Text>
 
 </View>
+      
     
 <TextInput
   value={search}
   onChangeText={setSearch}
-  placeholder="Search customer, mobile, ID or plan..."
+  placeholder="Search by Name, Customer ID, Mobile or Plan..."
   placeholderTextColor="#94a3b8"
   style={styles.search}
 />
@@ -583,9 +688,20 @@ marginTop:4,
 
       <FlatList
         data={filteredCustomers}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item.id)}
+
+
         renderItem={renderCustomer}
-        showsVerticalScrollIndicator={false}
+keyboardShouldPersistTaps="handled"
+
+showsVerticalScrollIndicator={false}
+keyboardDismissMode="on-drag"
+initialNumToRender={10}
+maxToRenderPerBatch={8}
+windowSize={4}
+updateCellsBatchingPeriod={30}
+removeClippedSubviews
+
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -611,15 +727,11 @@ marginTop:4,
 <TouchableOpacity
   style={styles.fab}
   activeOpacity={0.85}
-  onPress={() =>
-    navigation.navigate(
-      "AddCustomer"
-    )
-  }
+  onPress={() => navigation.navigate("AddCustomer")}
 >
 
 <MaterialCommunityIcons
-name="account-plus"
+name="plus"
 size={28}
 color="#FFFFFF"
 />
@@ -649,10 +761,17 @@ title:{
   fontWeight:"700",
 },
 
+subtitle:{
+  color:"#94A3B8",
+  fontSize:14,
+  marginTop:4,
+  fontWeight:"500",
+},
+
 
 search:{
   backgroundColor:"#1E293B",
-  height:46,
+  height:50,
   borderRadius:12,
   paddingHorizontal:14,
   color:"#FFFFFF",
@@ -664,13 +783,15 @@ search:{
 
 
 card:{
-  backgroundColor:"#1E293B",
-  borderRadius:16,
-  padding:10,
-  marginBottom:6,
+  backgroundColor:"#172033",
+  borderRadius:18,
+  padding:16,
+  marginBottom:12,
+
   borderWidth:1,
-  borderColor:"#334155",
-  elevation:8,
+  borderColor:"#22324A",
+
+  elevation:6,
 },
 
   header: {
@@ -686,23 +807,22 @@ left: {
 
 name:{
   color:"#FFFFFF",
-  fontSize:14,
-  fontWeight:"700",
-  flex:1,
+  fontSize:19,
+  fontWeight:"800",
 },
-
 
 customerId:{
-  color:"#94A3B8",
-  fontSize:11,
-  marginTop:2,
+  color:"#60A5FA",
+  fontSize:12,
+  marginTop:4,
+  fontWeight:"600",
 },
 
-
-  statusBadge:{
-  borderRadius:10,
-  paddingHorizontal:10,
-  paddingVertical:4,
+statusBadge:{
+  borderRadius:20,
+  paddingHorizontal:12,
+  paddingVertical:6,
+  elevation:5,
 },
 
 
@@ -712,18 +832,35 @@ customerId:{
     fontSize: 12,
   },
 
-  divider: {
-    height: 1,
-    backgroundColor: "#334155",
-    marginVertical:8,
-  },
+divider: {
+  height: 1,
+  backgroundColor: "#263449",
+  marginVertical: 12,
+},
 
 info:{
   color:"#CBD5E1",
-  fontSize:10,
-  marginBottom:4,
+  fontSize:13,
+  marginBottom:8,
+  lineHeight:18,
 },
 
+infoBlock:{
+  marginTop:6,
+},
+
+infoRow:{
+  flexDirection:"row",
+  alignItems:"center",
+  marginBottom:8,
+},
+
+infoText:{
+  color:"#CBD5E1",
+  fontSize:13,
+  marginLeft:10,
+  flex:1,
+},
 
   bottomRow: {
     marginTop: 10,
@@ -733,21 +870,21 @@ info:{
   },
 
 planBadge:{
-  backgroundColor:"#2563EB",
-  borderRadius:12,
-  paddingHorizontal:10,
-  paddingVertical:4,
+  borderRadius:20,
+  paddingHorizontal:16,
+  paddingVertical:8,
+  elevation:5,
 },
 
 planText:{
   color:"#FFFFFF",
-  fontSize:10,
-  fontWeight:"600",
+  fontSize:12,
+  fontWeight:"700",
 },
 
 amount:{
-  fontSize:18,
-  fontWeight:"800",
+  fontSize:22,
+  fontWeight:"900",
 },
 
   empty: {
@@ -773,16 +910,18 @@ fab:{
   right:18,
   bottom:18,
 
-  width:54,
-  height:54,
-  borderRadius:27,
-
+width:60,
+height:60,
+borderRadius:30,
   backgroundColor:"#2563EB",
 
   justifyContent:"center",
   alignItems:"center",
 
-  elevation:8,
+elevation:10,
+shadowColor:"#2563EB",
+shadowOpacity:0.35,
+shadowRadius:10,
 },
 
 fabText:{
@@ -793,19 +932,19 @@ fabText:{
 
 
 actionsRow:{
-  marginTop:8,
+  marginTop:10,
   flexDirection:"row",
+  justifyContent:"space-between",
 },
-
 
 smallButton:{
   flex:1,
-  height:30,
-  borderRadius:8,
-  marginHorizontal:3,
-  backgroundColor:"#334155",
+  height:46,
+  borderRadius:14,
+  marginHorizontal:4,
   justifyContent:"center",
   alignItems:"center",
+  elevation:5,
 },
 
 

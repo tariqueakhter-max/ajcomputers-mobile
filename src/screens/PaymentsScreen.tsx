@@ -561,7 +561,6 @@ if (
   visible={!!selectedPayment}
   payment={selectedPayment}
   customer={customer}
-  formatDate={formatDate}
   onClose={() =>
     setSelectedPayment(null)
   }

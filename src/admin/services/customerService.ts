@@ -3,8 +3,20 @@ import { supabase } from "../../lib/supabase";
 export async function getCustomers() {
   const { data, error } = await supabase
     .from("billing_customers")
-    .select("*")
-    .order("customer_name");
+    .select(`
+  id,
+  customer_id,
+  customer_name,
+  mobile_number,
+  address,
+  plan_name,
+  expiry_date,
+  total_due_amount,
+  status
+`)
+
+.order("customer_name")
+.limit(50);
 
   if (error) throw error;
 

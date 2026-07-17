@@ -102,8 +102,29 @@ async function loadAnalytics() {
         }
       >
         <Text style={styles.title}>
-          Analytics
-        </Text>
+  Business Analytics
+</Text>
+
+<Text style={styles.subtitle}>
+  Live Business Performance Dashboard
+</Text>
+
+<View style={styles.heroCard}>
+
+  <Text style={styles.heroTitle}>
+    Total Revenue
+  </Text>
+
+  <Text style={styles.heroValue}>
+    ₹{analytics.totalRevenue.toLocaleString()}
+  </Text>
+
+  <Text style={styles.heroSubtitle}>
+    Today's Collection ₹{analytics.todayRevenue.toLocaleString()}
+  </Text>
+
+</View>
+
 
         <View style={styles.grid}>
 
@@ -217,43 +238,73 @@ function StatCard({
 // Append below Part 1
 
 const styles = StyleSheet.create({
+
+subtitle:{
+  color:"#94A3B8",
+  marginTop:4,
+  marginBottom:18,
+},
+
+heroCard:{
+  backgroundColor:"#172554",
+  borderRadius:18,
+  padding:22,
+  marginBottom:18,
+  borderWidth:1,
+  borderColor:"#2563EB",
+},
+
+heroTitle:{
+  color:"#CBD5E1",
+  fontSize:15,
+},
+
+heroValue:{
+  color:"#22C55E",
+  fontSize:34,
+  fontWeight:"800",
+  marginTop:8,
+},
+
+heroSubtitle:{
+  color:"#94A3B8",
+  marginTop:6,
+},
+
   container: {
     flex: 1,
     backgroundColor: "#0f172a",
     padding: 16,
   },
 
-  title: {
+title: {
   color: "#fff",
-  fontSize: 22,
-  fontWeight: "700",
-  marginBottom: 14,
+  fontSize: 28,
+  fontWeight: "800",
 },
 
 
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
+grid: {
+  flexDirection: "row",
+  flexWrap: "wrap",
+  justifyContent: "space-between",
+  rowGap: 10,
+},
+
+card: {
+  width: "23.5%",
+  borderRadius: 16,
+  padding: 12,
+  marginBottom: 8,
+  shadowColor: "#000",
+  shadowOpacity: 0.30,
+  shadowRadius: 10,
+  shadowOffset: {
+    width: 0,
+    height: 5,
   },
-
-  card: {
-    width: "23.5%",
-    backgroundColor: "#1e293b",
-    borderRadius: 14,
-    padding: 10,
-    marginBottom: 8,
-
-    shadowColor: "#000",
-    shadowOpacity: 0.30,
-    shadowRadius: 10,
-    shadowOffset: {
-      width: 0,
-      height: 5,
-    },
-
-    elevation: 8,
-  },
+  elevation: 8,
+},
 
   cardTitle: {
     color: "#E2E8F0",

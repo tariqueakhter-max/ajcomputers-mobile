@@ -372,10 +372,17 @@ actions:{
 
 smallButton:{
   backgroundColor:"#2563EB",
-  paddingHorizontal:10,
-  paddingVertical:8,
+  height:40,
   borderRadius:10,
+  justifyContent:"center",
+  alignItems:"center",
   marginLeft:8,
+},
+
+smallButtonText:{
+  color:"#FFFFFF",
+  fontSize:13,
+  fontWeight:"700",
 },
 
 

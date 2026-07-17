@@ -1,0 +1,281 @@
+CLI COMMAND: dir src /S /B > structure.txt
+
+
+Folder PATH listing for volume SSD
+Volume serial number is 000001C0 C4DD:6DFF
+C:\AJCOMPUTERS-MOBILE\SRC
++---admin
+¦   +---components
+¦   ¦   ¦   ConfirmationModal.tsx
+¦   ¦   ¦   CustomerForm.tsx
+¦   ¦   ¦   PlanForm.tsx
+¦   ¦   ¦   
+¦   ¦   +---dashboard
+¦   ¦   ¦       DashboardSection.tsx
+¦   ¦   ¦       HeroCard.tsx
+¦   ¦   ¦       QuickActionCard.tsx
+¦   ¦   ¦       RecentActivityCard.tsx
+¦   ¦   ¦       SectionHeader.tsx
+¦   ¦   ¦       StatCard.tsx
+¦   ¦   ¦       
+¦   ¦   +---search
+¦   ¦           CustomerSearchModal.tsx
+¦   ¦           
+¦   +---navigation
+¦   ¦       AdminNavigator.tsx
+¦   ¦       
+¦   +---screens
+¦   ¦       AboutScreen.tsx
+¦   ¦       AddCustomerScreen.tsx
+¦   ¦       AddPlanScreen.tsx
+¦   ¦       AdminChangePasswordScreen.tsx
+¦   ¦       AdminDashboardScreen.tsx
+¦   ¦       AdminLoginScreen.tsx
+¦   ¦       AdminProfileScreen.tsx
+¦   ¦       AnalyticsScreen.tsx
+¦   ¦       AnnouncementsScreen.tsx
+¦   ¦       BackupScreen.tsx
+¦   ¦       CompanyInformationScreen.tsx
+¦   ¦       CreateAnnouncementScreen.tsx
+¦   ¦       CustomerDetailsScreen.tsx
+¦   ¦       CustomersScreen.tsx
+¦   ¦       DailyReportScreen.tsx
+¦   ¦       EditCustomerScreen.tsx
+¦   ¦       EditPlanScreen.tsx
+¦   ¦       FinanceDashboardScreen.tsx
+¦   ¦       MonthlyReportScreen.tsx
+¦   ¦       PaymentHistoryScreen.tsx
+¦   ¦       PaymentReceiptScreen.tsx
+¦   ¦       PaymentsExplorerScreen.tsx
+¦   ¦       PlansScreen.tsx
+¦   ¦       QuickReceivePaymentScreen.tsx
+¦   ¦       QuickRenewCustomerScreen.tsx
+¦   ¦       ReceivePaymentScreen.tsx
+¦   ¦       RenewCustomerScreen.tsx
+¦   ¦       ReportsDashboardScreen.tsx
+¦   ¦       SelectPlanScreen.tsx
+¦   ¦       SettingsScreen.tsx
+¦   ¦       TicketDetailsScreen.tsx
+¦   ¦       TicketsScreen.tsx
+¦   ¦       
+¦   +---services
+¦   ¦   ¦   adminAnalyticsService.ts
+¦   ¦   ¦   adminAuthService.ts
+¦   ¦   ¦   adminDashboardService.ts
+¦   ¦   ¦   announcementService.ts
+¦   ¦   ¦   backupService.ts
+¦   ¦   ¦   billingService.ts
+¦   ¦   ¦   customerActionsService.ts
+¦   ¦   ¦   customerSearchService.ts
+¦   ¦   ¦   customerService.ts
+¦   ¦   ¦   dashboardService.ts
+¦   ¦   ¦   exportService.ts
+¦   ¦   ¦   financeService.ts
+¦   ¦   ¦   notificationService.ts
+¦   ¦   ¦   paymentService.ts
+¦   ¦   ¦   planService.ts
+¦   ¦   ¦   realtimeService.ts
+¦   ¦   ¦   reportService.ts
+¦   ¦   ¦   systemService.ts
+¦   ¦   ¦   ticketService.ts
+¦   ¦   ¦   
+¦   ¦   +---billing
+¦   ¦           customer.ts
+¦   ¦           dashboard.ts
+¦   ¦           index.ts
+¦   ¦           payment.ts
+¦   ¦           plan.ts
+¦   ¦           realtime.ts
+¦   ¦           renewal.ts
+¦   ¦           types.ts
+¦   ¦           
+¦   +---types
++---assets
+¦   +---images
+¦           logo.png
+¦           
++---auth
+¦       AnimatedLogo.tsx
+¦       HelpSection.tsx
+¦       LoginCard.tsx
+¦       RememberMe.tsx
+¦       
++---components
+¦       ActionButton.tsx
+¦       AnimatedCard.tsx
+¦       AppVersion.tsx
+¦       BottomNav.tsx
+¦       DetailRow.tsx
+¦       GradientButton.tsx
+¦       index.ts
+¦       InfoCard.tsx
+¦       LogoutConfirmModal.tsx
+¦       NavButton.tsx
+¦       NetworkBanner.tsx
+¦       PaymentConfetti.tsx
+¦       PaymentFailedCard.tsx
+¦       PaymentHistoryCard.tsx
+¦       PaymentOptionCard.tsx
+¦       PaymentProcessingOverlay.tsx
+¦       PaymentReceiptModal.tsx
+¦       PaymentSuccessCard.tsx
+¦       PaymentSuccessModal.tsx
+¦       PaymentSummaryCard.tsx
+¦       StatCard.tsx
+¦       SuccessAnimation.tsx
+¦       
++---config
+¦       api.ts
+¦       app.ts
+¦       
++---constants
+¦       colors.ts
+¦       config.ts
+¦       radius.ts
+¦       spacing.ts
+¦       typography.ts
+¦       
++---context
+¦       ToastContext.tsx
+¦       
++---dashboard
+¦       AccountHealthCard.tsx
+¦       AnnouncementModal.tsx
+¦       BroadbandDetailsCard.tsx
+¦       HeroCard.tsx
+¦       index.ts
+¦       LogoutCard.tsx
+¦       RenewalDatesCard.tsx
+¦       ServiceStatusCard.tsx
+¦       
++---hooks
+¦       useCustomer.ts
+¦       useRefresh.ts
+¦       useTickets.ts
+¦       
++---lib
+¦       supabase.ts
+¦       
++---notifications
+¦       EmptyNotifications.tsx
+¦       index.ts
+¦       NotificationCard.tsx
+¦       NotificationFilter.tsx
+¦       NotificationHeader.tsx
+¦       
++---profile
+¦       CustomerInfoCard.tsx
+¦       index.ts
+¦       LifetimeCard.tsx
+¦       ProfileHeader.tsx
+¦       ServiceCard.tsx
+¦       SettingsCard.tsx
+¦       
++---receipt
+¦       index.ts
+¦       ReceiptActions.tsx
+¦       ReceiptCustomerCard.tsx
+¦       ReceiptHeader.tsx
+¦       ReceiptPaymentCard.tsx
+¦       
++---screens
+¦   ¦   ChangePasswordScreen.tsx
+¦   ¦   DashboardScreenPremium.tsx
+¦   ¦   LoginScreen.tsx
+¦   ¦   NotificationsScreen.tsx
+¦   ¦   PaymentsScreen.tsx
+¦   ¦   ProfileScreen.tsx
+¦   ¦   SplashScreen.tsx
+¦   ¦   SupportScreen.tsx
+¦   ¦   TicketsScreen.tsx
+¦   ¦   
+¦   +---auth
+¦   +---dashboard
+¦   +---notifications
+¦   +---profile
++---services
+¦       adminNotificationService.ts
+¦       authService.ts
+¦       customerService.ts
+¦       dashboardService.ts
+¦       dateService.ts
+¦       errorHandler.ts
+¦       hapticService.ts
+¦       http.ts
+¦       logger.ts
+¦       networkService.ts
+¦       notificationEngine.ts
+¦       notificationService.ts
+¦       paymentHistoryService.ts
+¦       paymentService.ts
+¦       pushNotificationService.ts
+¦       realtimeService.ts
+¦       soundService.ts
+¦       storageService.ts
+¦       supportService.ts
+¦       
++---settings
+¦       AboutCard.tsx
+¦       index.ts
+¦       SettingsHeader.tsx
+¦       SettingsItem.tsx
+¦       
++---splash
+¦       AnimatedLogo.tsx
+¦       index.ts
+¦       LoadingIndicator.tsx
+¦       VersionText.tsx
+¦       
++---store
+¦       customerStore.ts
+¦       
++---support
+¦       FAQCard.tsx
+¦       index.ts
+¦       IssueTypeSelector.tsx
+¦       QuickLinksCard.tsx
+¦       SupportButton.tsx
+¦       SupportHeader.tsx
+¦       TicketCard.tsx
+¦       TicketDetailsModal.tsx
+¦       WorkingHoursCard.tsx
+¦       
++---theme
+¦       colors.ts
+¦       index.ts
+¦       radius.ts
+¦       shadows.ts
+¦       spacing.ts
+¦       typography.ts
+¦       
++---types
+¦       Announcement.ts
+¦       Customer.ts
+¦       Notification.ts
+¦       Payment.ts
+¦       Plan.ts
+¦       react-native-razorpay.d.ts
+¦       Tickets.ts
+¦       
++---ui
+¦       AppModal.tsx
+¦       EmptyState.tsx
+¦       ErrorState.tsx
+¦       GlassContainer.tsx
+¦       index.ts
+¦       InfoRow.tsx
+¦       LoadingOverlay.tsx
+¦       PremiumCard.tsx
+¦       PremiumInput.tsx
+¦       PrimaryButton.tsx
+¦       ScreenHeader.tsx
+¦       SecondaryButton.tsx
+¦       SectionTitle.tsx
+¦       SkeletonCard.tsx
+¦       StatTile.tsx
+¦       StatusBadge.tsx
+¦       Toast.tsx
+¦       
++---utils
+        dateUtils.ts
+        

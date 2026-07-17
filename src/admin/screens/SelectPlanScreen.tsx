@@ -1,3 +1,7 @@
+import {
+  setSelectedPlan,
+} from "../services/selectedPlanStore";
+
 import React, {
   useEffect,
   useState,
@@ -30,8 +34,10 @@ export default function SelectPlanScreen() {
   const route =
     useRoute<any>();
 
-  const { customerId } =
-    route.params;
+const {
+  customerId,
+  mode,
+} = route.params ?? {};
 
   const [customer, setCustomer] =
     useState<any>(null);
@@ -39,12 +45,15 @@ export default function SelectPlanScreen() {
 const [plans, setPlans] =
   useState<any[]>([]);
 
+const isRenew =
+  !!customerId;
+
 const [loading, setLoading] =
   useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, []);
+useEffect(() => {
+  loadData();
+}, [customerId]);
 
   async function loadData() {
 
@@ -52,20 +61,21 @@ setLoading(true);
 
     try {
 
-      const customerData =
-        await getCustomerById(customerId);
+if (customerId) {
+  const customerData =
+    await getCustomerById(customerId);
 
-      setCustomer(customerData);
+  setCustomer(customerData ?? null);
+}
 
       const availablePlans =
         await getPlans();
 
-      setPlans(availablePlans);
+setPlans(availablePlans ?? []);
 
 } catch (e) {
 
-  console.log(e);
-
+console.error(e);
 } finally {
 
   setLoading(false);
@@ -74,47 +84,20 @@ setLoading(true);
 
   }
 
-  function selectPlan(plan: any) {
+function selectPlan(plan: any) {
 
-navigation.replace(
-  "RenewCustomer",
-  {
-    customerId,
-    selectedPlan: plan,
-  }
-);
+  setSelectedPlan(plan);
 
-  }
+  navigation.goBack();
+
+}
+
 
   function renderPlan({
     item,
   }: {
     item: any;
   }) {
-
-if (loading) {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Text
-          style={{
-            color: "#FFFFFF",
-            fontSize: 18,
-          }}
-        >
-          Loading Plans...
-        </Text>
-      </View>
-    </SafeAreaView>
-  );
-}
-
 
     return (
 
@@ -125,7 +108,7 @@ style={[
     borderColor: "#16A34A",
     borderWidth: 2,
   },
-]} disabled={false}
+]} disabled={loading}
 onPress={() => {
 
   selectPlan(item);
@@ -148,7 +131,8 @@ onPress={() => {
       {item.name}
     </Text>
 
-    {item.id === customer?.plan_id && (
+{isRenew &&
+item.id === customer?.plan_id && (
 
       <View style={styles.currentBadge}>
 
@@ -179,7 +163,30 @@ onPress={() => {
 
   }
 
+if (loading) {
   return (
+    <SafeAreaView style={styles.container}>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <Text
+          style={{
+            color: "#FFFFFF",
+            fontSize: 18,
+          }}
+        >
+          Loading plans...
+        </Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+return (
 
     <SafeAreaView
       style={styles.container}
@@ -188,29 +195,34 @@ onPress={() => {
       <View style={styles.header}>
 
         <Text style={styles.title}>
-          Renew / Upgrade Plan
-        </Text>
+  {isRenew
+    ? "Renew / Upgrade Plan"
+    : "Select Plan"}
+</Text>
 
-        <Text style={styles.customer}>
-{customer?.customer_name}
+
+{isRenew && (
+<>
+<Text style={styles.customer}>
+  {customer?.customer_name}
 </Text>
 
 <Text style={styles.customerId}>
-Customer ID : {customer?.customer_id}
+  Customer ID : {customer?.customer_id}
 </Text>
 
 <Text style={styles.currentPlan}>
-Current Plan : {customer?.plan_name}
+  Current Plan : {customer?.plan_name}
 </Text>
+</>
+)}
 
 
       </View>
 
       <FlatList
         data={plans}
-        keyExtractor={(item) =>
-          String(item.id)
-        }
+        keyExtractor={(item) => item.id.toString()}
         renderItem={renderPlan}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{

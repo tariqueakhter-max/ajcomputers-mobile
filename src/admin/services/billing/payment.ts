@@ -24,18 +24,24 @@ export async function receivePayment(
 
 
 
-  const newDue = currentDue - amount;
+const newDue = currentDue - amount;
+
+const currentPaid = Number(
+  customer.total_paid_amount || 0
+);
+
+const newTotalPaid = currentPaid + amount;
 
 const now = new Date().toISOString();
-const today = now.split("T")[0];
 
   const { error: customerError } =
     await supabase
       .from("billing_customers")
-      .update({
-        total_due_amount: newDue,
-        payment_date: now,
-      })
+.update({
+  total_due_amount: newDue,
+  total_paid_amount: newTotalPaid,
+  payment_date: now,
+})
       .eq("id", customer.id);
 
   if (customerError) throw customerError;
@@ -88,27 +94,41 @@ if (error) throw error;
 
 let payments = data ?? [];
 
-const today = new Date().toISOString().split("T")[0];
-
 if (filter === "today") {
-  payments = payments.filter(
-    (payment) =>
-      String(payment.payment_date).split("T")[0] === today
-  );
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+
+  payments = payments.filter((payment) => {
+    const paymentTime = new Date(payment.payment_date);
+
+    return (
+      paymentTime >= startOfToday &&
+      paymentTime <= endOfToday
+    );
+  });
 }
 
 if (filter === "yesterday") {
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
 
-  const yesterdayString =
-    yesterday.toISOString().split("T")[0];
+  const startOfYesterday = new Date();
+  startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+  startOfYesterday.setHours(0, 0, 0, 0);
 
-  payments = payments.filter(
-    (payment) =>
-      String(payment.payment_date).split("T")[0] ===
-      yesterdayString
-  );
+  const endOfYesterday = new Date(startOfYesterday);
+  endOfYesterday.setHours(23, 59, 59, 999);
+
+  payments = payments.filter((payment) => {
+    const paymentTime = new Date(payment.payment_date);
+
+    return (
+      paymentTime >= startOfYesterday &&
+      paymentTime <= endOfYesterday
+    );
+  });
 }
 
 console.log(
@@ -120,30 +140,6 @@ console.log(
 
 return payments;
 
-
-console.log("========== PAYMENTS EXPLORER ==========");
-
-for (const payment of payments) {
-
-  console.log({
-    amount: payment.amount,
-    payment_date: payment.payment_date,
-  });
-
-}
-
-console.log(
-  "Explorer Total:",
-  payments.reduce(
-    (sum, p) => sum + Number(p.amount),
-    0
-  )
-);
-
-
-  if (error) throw error;
-
-  return data ?? [];
 }
 
 

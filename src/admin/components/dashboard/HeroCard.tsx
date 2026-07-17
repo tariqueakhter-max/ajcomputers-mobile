@@ -54,6 +54,7 @@ return (
   <TouchableOpacity
     style={styles.searchButton}
     onPress={onSearchPress}
+
   >
     <MaterialCommunityIcons
       name="magnify"

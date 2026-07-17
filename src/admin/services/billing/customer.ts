@@ -1,6 +1,23 @@
 import { supabase } from "../../../lib/supabase";
 import { BillingCustomer } from "./types";
 
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function todayIso() {
+  return nowIso().split("T")[0];
+}
+
+function toNumber(value: any, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function customerQuery() {
+  return supabase.from("billing_customers");
+}
+
 function calculateExpiryDate(
   renewalDate: string,
   validity: number
@@ -25,27 +42,26 @@ function mapCustomer(row: any): BillingCustomer {
       row.plan_validity
     ),
 
-    total_due_amount: Number(
-      row.total_due_amount || 0
+    total_due_amount: toNumber(row.total_due_amount),
+
+total_paid_amount: toNumber(
+      row.total_paid_amount
     ),
 
-    total_paid_amount: Number(
-      row.total_paid_amount || 0
+plan_amount: toNumber(
+      row.plan_amount
     ),
 
-    plan_amount: Number(
-      row.plan_amount || 0
+plan_validity: toNumber(
+      row.plan_validity,
+      30
     ),
 
-    plan_validity: Number(
-      row.plan_validity || 30
-    ),
   };
 }
 
 export async function getCustomers() {
-  const { data, error } = await supabase
-    .from("billing_customers")
+  const { data, error } = await customerQuery()
     .select("*")
     .order("created_at", {
       ascending: false,
@@ -66,10 +82,11 @@ export async function getCustomers() {
 export async function getCustomerById(
   id: string
 ) {
-  const isUuid = id.includes("-");
+if (!id) return null;
 
-  const query = supabase
-    .from("billing_customers")
+const isUuid = id.includes("-");
+
+const query = customerQuery()
     .select("*");
 
   const { data, error } = isUuid
@@ -79,6 +96,43 @@ export async function getCustomerById(
   if (error) throw error;
 
   return mapCustomer(data);
+}
+
+export async function getCustomerByMobile(
+  mobile: string
+) {
+  if (!mobile) return null;
+
+  const { data, error } = await customerQuery()
+    .select("*")
+    .eq("mobile_number", mobile)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data ? mapCustomer(data) : null;
+}
+
+export async function getCustomerByCustomerId(
+  customerId: string
+) {
+  if (!customerId) return null;
+
+  const { data, error } = await customerQuery()
+    .select("*")
+    .eq("customer_id", customerId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data ? mapCustomer(data) : null;
+}
+
+export async function customerExists(
+  id: string
+) {
+  const customer = await getCustomerById(id);
+  return customer !== null;
 }
 
 export async function searchCustomers(
@@ -107,7 +161,20 @@ export async function searchCustomers(
 
       (c.plan_name || "")
         .toLowerCase()
+        .includes(q) ||
+
+      (c.serial_number || "")
+        .toLowerCase()
+        .includes(q) ||
+
+      (c.address || "")
+        .toLowerCase()
+        .includes(q) ||
+
+      (c.isp_name || "")
+        .toLowerCase()
         .includes(q)
+
     );
   });
 }
@@ -121,16 +188,19 @@ export async function updateCustomer(
   const existing =
     await getCustomerById(id);
 
-  const merged = {
+if (!existing) {
+  throw new Error("Customer not found");
+}
+
+const merged = {
     ...existing,
     ...updates,
-    updated_at:
-      new Date().toISOString(),
+updated_at:
+      nowIso(),
   };
 
   const { data, error } =
-    await supabase
-      .from("billing_customers")
+await customerQuery()
       .update(merged)
       .eq("id", existing.id)
       .select()
@@ -141,13 +211,30 @@ export async function updateCustomer(
   return mapCustomer(data);
 }
 
+async function getNextSerialNumber() {
+
+const { data, error } = await customerQuery()
+    .select("serial_number")
+    .order("serial_number", {
+      ascending: false,
+    })
+    .limit(1);
+
+  if (error || !data?.length) {
+    return "1";
+  }
+
+  return String(
+    Number(data[0].serial_number || 0) + 1
+  );
+}
+
 export async function addCustomer(
   customer: any
 ) {
 
   const { data, error } =
-    await supabase
-      .from("billing_customers")
+await customerQuery()
       .insert({
 
   customer_name:
@@ -180,21 +267,17 @@ export async function addCustomer(
   customer_id:
     crypto.randomUUID().slice(0,8).toUpperCase(),
 
-  serial_number:
-    Date.now().toString(),
+serial_number:
+  await getNextSerialNumber(),
 
   copy_number:
     "1",
 
-  renewal_date:
-    new Date()
-      .toISOString()
-      .split("T")[0],
+renewal_date:
+    todayIso(),
 
-  installation_date:
-    new Date()
-      .toISOString()
-      .split("T")[0],
+installation_date:
+    todayIso(),
 
   payment_date:
     null,
@@ -208,11 +291,11 @@ export async function addCustomer(
   reminder_enabled:
     true,
 
-  created_at:
-    new Date().toISOString(),
+created_at:
+    nowIso(),
 
-  updated_at:
-    new Date().toISOString(),
+updated_at:
+    nowIso(),
 
 })
 

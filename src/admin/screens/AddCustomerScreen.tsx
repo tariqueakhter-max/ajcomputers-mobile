@@ -8,7 +8,7 @@ StyleSheet,
 import CustomerForm
 from "../components/CustomerForm";
 
-export default function AddCustomerScreen(){
+export default function AddCustomerScreen() {
 
 return(
 
@@ -24,9 +24,9 @@ mode="add"
 
 }
 
-const styles=StyleSheet.create({
+const styles = StyleSheet.create({
 
-container:{
+container: {
 flex:1,
 backgroundColor:"#0F172A",
 },

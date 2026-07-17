@@ -201,13 +201,6 @@ backgroundColor:"#08111F",
 padding:16,
 },
 
-title:{
-color:"#FFF",
-fontSize:24,
-fontWeight:"800",
-marginBottom:16,
-},
-
 searchBox:{
 height:50,
 backgroundColor:"#172235",

@@ -131,9 +131,11 @@ paddingBottom:120,
 <ProfileHeader
 customer={customerData}
 active={
+new Date(
 calculateExpiryDate(
 customerData.renewal_date,
 customerData.plan_validity
+)
 )>=new Date()
 }
 />
@@ -170,11 +172,12 @@ customerData.created_at
   customer={customerData}
   renewalDate={formatDate(customerData.renewal_date)}
   expiryDate={formatDate(
-    calculateExpiryDate(
-      customerData.renewal_date,
-      customerData.plan_validity
-    ).toISOString()
-  )}
+calculateExpiryDate(
+customerData.renewal_date,
+customerData.plan_validity
+)
+)}
+
 />
 
 <SettingsCard

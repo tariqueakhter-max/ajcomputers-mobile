@@ -1,3 +1,8 @@
+import {
+  getSelectedPlan,
+  clearSelectedPlan,
+} from "../services/selectedPlanStore";
+
 import React, {
   useEffect,
   useState,
@@ -21,12 +26,10 @@ import Toast
   from "../../ui/Toast";
 
 import {
-  getPlans,
   addCustomer,
   getCustomerById,
   updateCustomer,
 } from "../services/billing";
-
 
 export default function CustomerForm({
 
@@ -39,7 +42,7 @@ export default function CustomerForm({
 const navigation =
   useNavigation<any>();
 
-  const [customerName,setCustomerName]=
+const [customerName,setCustomerName]=
     useState("");
 
   const [mobileNumber,setMobileNumber]=
@@ -48,17 +51,13 @@ const navigation =
   const [address,setAddress]=
     useState("");
 
-  const [ispName,setIspName]=
-    useState("");
+const [ispName,setIspName]=
+  useState("Alliance");
 
-  const [portalPassword,setPortalPassword]=
-    useState("");
+// Removed - Portal Password is always Mobile Number
 
-  const [plans,setPlans]=
-    useState<any[]>([]);
-
-  const [selectedPlan,setSelectedPlan]=
-    useState<any>(null);
+const [selectedPlan, setSelectedPlan] =
+  useState<any>(null);
 
 const [toastVisible,setToastVisible]=
   useState(false);
@@ -76,38 +75,50 @@ const [saving,setSaving]=
 
 useEffect(() => {
 
-  async function init() {
+async function init() {
 
-    const data = await getPlans();
+const data: any[] = [];
 
-    setPlans(data);
+const selected = getSelectedPlan();
 
-    if (mode === "edit") {
+if (selected) {
+  setSelectedPlan(selected);
+  clearSelectedPlan();
+}
 
-      const customer =
-        await getCustomerById(customerId);
+if (mode === "edit") {
 
-      setCustomerName(customer.customer_name);
-      setMobileNumber(customer.mobile_number);
-      setAddress(customer.address);
-      setIspName(customer.isp_name);
-      setPortalPassword(customer.portal_password);
+  const customer = await getCustomerById(customerId);
 
-      const plan = data.find(
-        (p: any) => p.id === customer.plan_id
-      );
+  if (!customer) {
+    setToastType("error");
+    setToastMessage("Customer not found.");
+    setToastVisible(true);
+    return;
+  }
 
-      if (plan) {
-        setSelectedPlan(plan);
-      }
+  setCustomerName(customer.customer_name ?? "");
+  setMobileNumber(customer.mobile_number ?? "");
+  setAddress(customer.address ?? "");
+  setIspName(customer.isp_name ?? "Alliance");
 
-    }
+  setSelectedPlan({
+    id: customer.plan_id,
+    name: customer.plan_name,
+    price: customer.plan_amount,
+    validity_days: customer.plan_validity,
+  });
+
+}
 
   }
 
   init();
 
-}, [mode, customerId]);
+}, [
+  mode,
+  customerId,
+]);
 
 async function saveCustomer(){
 
@@ -156,7 +167,8 @@ await addCustomer({
   isp_name: ispName,
 
   portal_password:
-    portalPassword || mobileNumber,
+  mobileNumber,
+
 
   plan_id:
     selectedPlan.id,
@@ -193,7 +205,8 @@ await addCustomer({
         ispName,
 
       portal_password:
-        portalPassword,
+  mobileNumber,
+
 
       plan_id:
         selectedPlan.id,
@@ -231,8 +244,7 @@ navigation.goBack();
 
 }catch(e){
 
-console.log(e);
-
+console.error(e);
 setToastType("error");
 
 setToastMessage(
@@ -251,6 +263,8 @@ setSaving(false);
 
 return(
 
+
+<View style={{ flex: 1 }}>
 
 <ScrollView
 contentContainerStyle={styles.container}
@@ -290,45 +304,46 @@ value={ispName}
 onChangeText={setIspName}
 />
 
-<Input
-label="Portal Password"
-value={portalPassword}
-onChangeText={setPortalPassword}
-/>
-
 <Text style={styles.label}>
-Plans
+Broadband Plan
 </Text>
 
-{
-plans.map(plan=>(
-
 <TouchableOpacity
-disabled={saving}
-key={plan.id}
 style={[
-styles.plan,
-
-selectedPlan?.id===plan.id&&
-styles.selected,
+  styles.plan,
+  selectedPlan && styles.planSelected,
 ]}
-onPress={()=>
-setSelectedPlan(plan)
+onPress={() =>
+
+navigation.navigate("SelectPlan", {
+  customerId: mode === "edit" ? customerId : undefined,
+  mode,
+})
+
 }
 >
 
 <Text style={styles.planName}>
-{plan.name}
+{selectedPlan?.name ?? "Tap to Select Plan"}
 </Text>
 
 <Text style={styles.planPrice}>
-₹{Number(plan.price).toLocaleString()}
+{selectedPlan
+  ? `₹${selectedPlan.price} / ${selectedPlan.validity_days} Days`
+  : "Choose a broadband plan"}
 </Text>
+
+{selectedPlan && (
+  <Text style={styles.changePlan}>
+    Tap to Change Plan →
+  </Text>
+)}
 
 </TouchableOpacity>
 
-))
-}
+</ScrollView>
+
+<View style={styles.bottomBar}>
 
 <TouchableOpacity
 style={[
@@ -340,15 +355,12 @@ onPress={saveCustomer}
 >
 
 <Text style={styles.saveText}>
-
-{saving
-? "Saving..."
-: "Save Customer"}
-
+{saving ? "Saving..." : "Save Customer"}
 </Text>
 
-
 </TouchableOpacity>
+
+</View>
 
 <Toast
 visible={toastVisible}
@@ -359,7 +371,7 @@ setToastVisible(false)
 }
 />
 
-</ScrollView>
+</View>
 
   );
 
@@ -458,6 +470,25 @@ saveText:{
 color:"#fff",
 fontSize:18,
 fontWeight:"700",
+},
+
+bottomBar: {
+  backgroundColor: "#0F172A",
+  padding: 16,
+  borderTopWidth: 1,
+  borderTopColor: "#1E293B",
+},
+
+planSelected: {
+  borderWidth: 2,
+  borderColor: "#2563EB",
+},
+
+changePlan: {
+  color: "#60A5FA",
+  marginTop: 8,
+  fontSize: 13,
+  fontWeight: "600",
 },
 
 });

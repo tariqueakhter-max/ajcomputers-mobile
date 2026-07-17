@@ -70,8 +70,40 @@ export function subscribeAnnouncements(
     .subscribe();
 }
 
-export function unsubscribeChannel(channel: any) {
-  if (channel) {
+export function unsubscribeChannel(
+  channel: any
+) {
+
+  if (!channel) return;
+
+  try {
+
     supabase.removeChannel(channel);
+
+  } catch (e) {
+
+    console.log(
+      "Realtime unsubscribe error",
+      e
+    );
+
   }
+
+}
+
+export function subscribeRenewals(
+  callback: (payload: any) => void
+) {
+  return supabase
+    .channel(`renewals-${Date.now()}-${Math.random()}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "billing_renewals",
+      },
+      (payload) => callback(payload)
+    )
+    .subscribe();
 }

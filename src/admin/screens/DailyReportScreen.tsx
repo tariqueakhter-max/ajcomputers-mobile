@@ -100,7 +100,7 @@ Online
 />
 
 <FlatList
-data={(report?.payments ?? []).filter(payment =>
+data={(report?.payments ?? []).filter((payment: any) =>
   (payment.billing_customers?.customer_name ?? "")
     .toLowerCase()
     .includes(search.toLowerCase())

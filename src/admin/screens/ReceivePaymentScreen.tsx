@@ -1,4 +1,3 @@
-// Part 1/2
 // src/admin/screens/ReceivePaymentScreen.tsx
 
 import {
@@ -57,7 +56,7 @@ const [amount, setAmount] =
   const [method, setMethod] = useState("Cash");
   const [notes, setNotes] = useState("");
 
-const [payment, setPayment] =
+const [, setPayment] =
   useState<any>(null);
 
 const [showSuccess, setShowSuccess] =
@@ -67,7 +66,8 @@ const [saving, setSaving] =
   useState(false);
 
 
-  function selectPercentage(percent: number) {
+function selectPercentage(percent: number) {
+  if (!customer) return;
     const value = Math.round(
       (customer.total_due_amount * percent) / 100
     );
@@ -86,13 +86,14 @@ if (!amount || Number(amount) <= 0) {
   return;
 }
 
-if (Number(amount) > Number(customer.total_due_amount)) {
+if (customer && Number(amount) > Number(customer.total_due_amount)) {
   setSaving(false);
   return;
 }
 
   try {
-    console.log("Receive Payment clicked");
+// Payment started
+if (!customer) return;
 
 const payment = await savePayment(
   customer,
@@ -101,15 +102,16 @@ const payment = await savePayment(
   notes
 );
 
-console.log("Payment saved successfully");
+// Payment completed
 
 setPayment(payment);
-
 setShowSuccess(true);
-setSaving(false);
 
-  } catch (error) {
-  console.log(error);
+} catch (error) {
+  console.error(error);
+  setSaving(false);
+  return;
+} finally {
   setSaving(false);
 }
 
@@ -125,14 +127,15 @@ async function loadCustomer() {
     const data =
       await getCustomerById(customerId);
 
-    setCustomer(data);
+setCustomer(data ?? null);
 
-    setAmount(
-      String(data.total_due_amount || 0)
-    );
+setAmount(
+  String(data?.total_due_amount ?? 0)
+);
+
 
   } catch (e) {
-    console.log(e);
+    console.error(e);
   } finally {
     setLoading(false);
   }
@@ -142,22 +145,74 @@ if (loading || !customer) {
   return (
     <SafeAreaView style={styles.container}>
       <Text
-        style={{
-          color: "#fff",
-          textAlign: "center",
-          marginTop: 50,
-        }}
-      >
-        Loading...
-      </Text>
+  style={{
+    color: "#fff",
+    textAlign: "center",
+    marginTop: 50,
+    fontSize: 16,
+    fontWeight: "600",
+  }}
+>
+  Loading payment details...
+</Text>
+
 
     </SafeAreaView>
   );
 }
 
+  if (Number(customer.total_due_amount) <= 0) {
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView>
+      <View
+        style={{
+          flex:1,
+          justifyContent:"center",
+          alignItems:"center",
+        }}
+      >
+        <Text
+          style={{
+            color:"#22C55E",
+            fontSize:20,
+            fontWeight:"700",
+          }}
+        >
+          No Outstanding Due
+        </Text>
+
+        <TouchableOpacity
+          style={{
+            marginTop:20,
+            backgroundColor:"#2563EB",
+            paddingHorizontal:24,
+            paddingVertical:12,
+            borderRadius:12,
+          }}
+          onPress={() => navigation.goBack()}
+        >
+          <Text
+            style={{
+              color:"#FFFFFF",
+              fontWeight:"700",
+            }}
+          >
+            Go Back
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+
+  keyboardShouldPersistTaps="handled"
+  showsVerticalScrollIndicator={false}
+>
+
 
         <View style={styles.hero}>
 
@@ -166,7 +221,7 @@ if (loading || !customer) {
           </Text>
 
           <Text style={styles.customerId}>
-            {customer.customer_id}
+           Customer ID: {customer.customer_id}
           </Text>
 
           <Text style={styles.dueLabel}>
@@ -188,24 +243,29 @@ if (loading || !customer) {
           <View style={styles.percentRow}>
 
             <PercentButton
-              title="25%"
-              onPress={() => selectPercentage(25)}
-            />
+  title="25%"
+  disabled={saving}
+  onPress={() => selectPercentage(25)}
+/>
 
-            <PercentButton
-              title="50%"
-              onPress={() => selectPercentage(50)}
-            />
+<PercentButton
+  title="50%"
+  disabled={saving}
+  onPress={() => selectPercentage(50)}
+/>
 
-            <PercentButton
-              title="75%"
-              onPress={() => selectPercentage(75)}
-            />
+<PercentButton
+  title="75%"
+  disabled={saving}
+  onPress={() => selectPercentage(75)}
+/>
 
-            <PercentButton
-              title="100%"
-              onPress={() => selectPercentage(100)}
-            />
+<PercentButton
+  title="100%"
+  disabled={saving}
+  onPress={() => selectPercentage(100)}
+/>
+
 
           </View>
 
@@ -213,17 +273,51 @@ if (loading || !customer) {
             Amount
           </Text>
 
-          <TextInput
+          <View style={styles.amountContainer}>
+
+  <Text style={styles.currency}>
+    ₹
+  </Text>
+
+  <TextInput
     editable={!saving}
-            value={amount}
-            onChangeText={setAmount}
-            keyboardType="numeric"
-            style={styles.input}
-          />
+    selectTextOnFocus
+    value={amount}
+    onChangeText={setAmount}
+    keyboardType="numeric"
+    style={[
+      styles.input,
+      {
+        flex: 1,
+        borderWidth: 0,
+        backgroundColor: "transparent",
+        paddingHorizontal: 0,
+      },
+    ]}
+  />
 
-        </View>
+</View>
 
-        <View style={styles.card}>
+<Text
+  style={{
+    color: "#94A3B8",
+    fontSize: 14,
+    textAlign: "right",
+    marginTop: 10,
+    fontWeight: "600",
+  }}
+>
+  Remaining Due: ₹
+  {Math.max(
+    Number(customer.total_due_amount) -
+      Number(amount || 0),
+    0
+  ).toLocaleString()}
+</Text>
+
+</View>
+
+<View style={styles.card}>
 
           <Text style={styles.section}>
             Payment Method
@@ -276,7 +370,10 @@ if (loading || !customer) {
 >
 
           <Text style={styles.payText}>
-            {saving ? "Processing..." : "Receive Payment"}
+            {saving
+  ? "Processing Payment..."
+  : "💰 Receive Payment"}
+
           </Text>
         </TouchableOpacity>
 
@@ -288,7 +385,10 @@ if (loading || !customer) {
   paymentId={`PAY-${Date.now()}`}
   onClose={() => {
     setShowSuccess(false);
-    navigation.goBack();
+    navigation.replace("CustomerDetails", {
+  customerId,
+});
+
   }}
 />
 
@@ -298,27 +398,35 @@ if (loading || !customer) {
   );
 }
 
-function PercentButton({
+const PercentButton = ({
   title,
   onPress,
-}: any) {
+  disabled = false,
+}: any) => {
+
   return (
     <TouchableOpacity
-      style={styles.percentButton}
-      onPress={onPress}
-    >
+  style={[
+    styles.percentButton,
+    disabled && { opacity: 0.5 },
+  ]}
+  disabled={disabled}
+  onPress={onPress}
+>
+
       <Text style={styles.percentText}>
         {title}
       </Text>
     </TouchableOpacity>
   );
-}
+};
 
-function MethodButton({
+const MethodButton = ({
   title,
   active,
   onPress,
-}: any) {
+}: any) => {
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -337,7 +445,7 @@ function MethodButton({
       </Text>
     </TouchableOpacity>
   );
-}
+};
 
 // Part 2/2
 // Append below Part 1
@@ -377,12 +485,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  dueAmount: {
-    color: "#ef4444",
-    fontSize: 38,
-    fontWeight: "800",
-    marginTop: 8,
-  },
+dueAmount: {
+  color: "#EF4444",
+  fontSize: 42,
+  fontWeight: "900",
+  marginTop: 8,
+},
+
 
   card: {
     backgroundColor: "#1e293b",
@@ -443,10 +552,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 
-  methodActive: {
-    backgroundColor: "#2563eb",
-    borderColor: "#2563eb",
-  },
+methodActive: {
+  backgroundColor: "#2563EB",
+  borderColor: "#60A5FA",
+  borderWidth: 2,
+},
 
   methodText: {
     color: "#cbd5e1",
@@ -466,18 +576,43 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  payButton: {
-    backgroundColor: "#16a34a",
-    borderRadius: 18,
-    paddingVertical: 18,
-    alignItems: "center",
-    marginBottom: 40,
-  },
+payButton: {
+  backgroundColor: "#16A34A",
+  borderRadius: 18,
+  paddingVertical: 18,
+  alignItems: "center",
+  marginBottom: 40,
+
+  elevation: 8,
+
+  shadowColor: "#16A34A",
+  shadowOpacity: 0.35,
+  shadowRadius: 8,
+},
 
   payText: {
     color: "#fff",
     fontSize: 18,
     fontWeight: "800",
   },
+
+amountContainer:{
+  flexDirection:"row",
+  alignItems:"center",
+  backgroundColor:"#0f172a",
+  borderRadius:14,
+  borderWidth:1,
+  borderColor:"#334155",
+  paddingHorizontal:16,
+},
+
+currency:{
+  color:"#22C55E",
+  fontSize:24,
+  fontWeight:"800",
+  marginRight:10,
+},
+
+
 });
 

@@ -3,28 +3,31 @@
 import { supabase } from "../../lib/supabase";
 
 export async function searchCustomers(query: string) {
-  if (!query.trim()) return [];
-
   const value = query.trim();
+
+  if (value.length < 2) return [];
 
   const { data, error } = await supabase
     .from("billing_customers")
-    .select("*")
+    .select(`
+      id,
+      customer_name,
+      customer_id,
+      mobile_number
+    `)
     .or(
       [
-        `customer_name.ilike.%${value}%`,
         `customer_id.ilike.%${value}%`,
         `mobile_number.ilike.%${value}%`,
-        `address.ilike.%${value}%`,
-        `isp_name.ilike.%${value}%`,
-        `plan_name.ilike.%${value}%`,
+        `customer_name.ilike.%${value}%`,
       ].join(",")
     )
-    .order("customer_name");
+    .order("customer_name")
+    .limit(20);
 
   if (error) throw error;
 
-  return data || [];
+  return data ?? [];
 }
 
 export async function getDueCustomers() {

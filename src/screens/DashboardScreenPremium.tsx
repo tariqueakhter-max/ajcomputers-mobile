@@ -422,7 +422,7 @@ contentContainerStyle={{
     showDetails={showDetails}
     setShowDetails={setShowDetails}
     customerData={customerData}
-    expiryDate={expiryDate.toISOString()}
+    expiryDate={expiryDate}
     planTitle={planTitle}
     formatDate={formatDate}
   />

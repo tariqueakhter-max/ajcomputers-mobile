@@ -23,6 +23,23 @@ export function subscribeToCustomer(
   return channel;
 }
 
-export function unsubscribe(channel: any) {
-  supabase.removeChannel(channel);
+export function unsubscribe(
+  channel: any
+) {
+
+  if (!channel) return;
+
+  try {
+
+    supabase.removeChannel(channel);
+
+  } catch (e) {
+
+    console.log(
+      "Realtime unsubscribe error",
+      e
+    );
+
+  }
+
 }

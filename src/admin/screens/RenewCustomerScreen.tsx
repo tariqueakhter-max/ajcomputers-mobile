@@ -17,10 +17,12 @@ import {
   useRoute,
 } from "@react-navigation/native";
 
+import { getCustomerById } from "../services/billing";
+import { renewCustomer } from "../services/billing/renewal";
+
 import {
-  getCustomerById,
-  renewCustomer,
-} from "../services/billing";
+  getRenewalPreview,
+} from "../services/billing/renewal";
 
 import ConfirmationModal
   from "../components/ConfirmationModal";
@@ -31,6 +33,12 @@ import Toast
 import type {
   BillingCustomer,
 } from "../services/billing";
+
+import {
+  formatDateTime,
+  formatExpiryDate,
+  formatPlanStart,
+} from "../../utils/dateUtils";
 
 export default function RenewCustomerScreen() {
 
@@ -53,8 +61,18 @@ export default function RenewCustomerScreen() {
 const [plan, setPlan] =
   useState<any>(selectedPlan);
 
+const preview =
+  customer && plan
+    ? getRenewalPreview({
+        customer,
+        plan,
+      })
+    : null;
+
 useEffect(() => {
-  setPlan(selectedPlan);
+  if (selectedPlan) {
+    setPlan(selectedPlan);
+  }
 }, [selectedPlan]);
 
 const [saving, setSaving] =
@@ -85,11 +103,19 @@ useEffect(() => {
       const data =
         await getCustomerById(customerId);
 
-      setCustomer(data);
+setCustomer(data ?? null);
 
+if (data && !selectedPlan) {
+  setPlan({
+    id: data.plan_id,
+    name: data.plan_name,
+    price: data.plan_amount,
+    validity_days: data.plan_validity,
+  });
+}
     } catch (e) {
 
-      console.log(e);
+      console.error(e);
 
     }
 
@@ -114,7 +140,7 @@ if (!customer) {
     <SafeAreaView style={styles.container}>
       <View style={styles.center}>
         <Text style={styles.loading}>
-          Loading Customer...
+          Loading customer...
         </Text>
       </View>
     </SafeAreaView>
@@ -124,57 +150,67 @@ if (!customer) {
 
 async function confirmRenew() {
 
+  console.log("===== CONFIRM RENEW START =====");
+
   setConfirmVisible(false);
+
   try {
 
     setSaving(true);
 
-      await renewCustomer({
-        customerId: customer.id,
-        customer,
-        plan,
+    console.log("Calling renewCustomer...");
+
+    await renewCustomer({
+      customerId: customer!.id,
+      customer,
+      plan,
+    });
+
+    console.log("renewCustomer SUCCESS");
+
+    setToastType("success");
+
+    setToastMessage(
+      "Customer renewed successfully."
+    );
+
+    setToastVisible(true);
+
+    setTimeout(() => {
+      navigation.replace("CustomerDetails", {
+        customerId,
       });
+    }, 1800);
 
-      setToastType("success");
+  } 
 
-setToastMessage(
-  "Customer renewed successfully."
-);
+catch (e) {
 
-setToastVisible(true);
+  console.error("Renewal Error:", e);
 
-setTimeout(() => {
+  setToastType("error");
 
-navigation.reset({
-  index: 0,
-  routes: [
-    {
-      name: "Customers",
-    },
-  ],
-});
+  if (e instanceof Error) {
+    setToastMessage(e.message);
+  } else {
+    setToastMessage(JSON.stringify(e));
+  }
 
-}, 1800);
+  setToastVisible(true);
 
-    } catch (e) {
+}
 
-      console.log(e);
 
-setToastType("error");
+finally {
 
-setToastMessage(
-  "Renewal failed."
-);
+    console.log("===== CONFIRM RENEW END =====");
 
-setToastVisible(true);
-
-    } finally {
-
-      setSaving(false);
-
-    }
+    setSaving(false);
 
   }
+
+}
+
 
 return (
 
@@ -197,24 +233,52 @@ return (
     <View style={styles.card}>
 
       <Text style={styles.title}>
-Confirm Renewal
+Renew Customer
+</Text>
+
+<Text
+  style={{
+    color:"#94A3B8",
+    textAlign:"center",
+    marginTop:8,
+    fontSize:14,
+  }}
+>
+Review renewal details before confirming.
 </Text>
 
 
-      <Text style={styles.name}>
-        {customer.customer_name}
-      </Text>
+<Text style={styles.name}>
+  {customer.customer_name}
+</Text>
 
-      <Text style={styles.customerId}>
-        {customer.customer_id}
-      </Text>
+<Text style={styles.customerId}>
+  {customer.customer_id}
+</Text>
+
+<Text
+  style={[
+    styles.status,
+    {
+      color:
+        preview?.renewalType === "active"
+          ? "#22C55E"
+          : "#EF4444",
+    },
+  ]}
+>
+  {preview?.renewalType === "active"
+    ? "🟢 Active"
+    : "🔴 Expired"}
+</Text>
+     
 
     </View>
 
     <View style={styles.card}>
 
       <Text style={styles.sectionTitle}>
-Customer Summary
+Current Service
 </Text>
 
 
@@ -224,27 +288,17 @@ Customer Summary
 />
 
 <DetailRow
-  label="New Plan"
-  value={plan?.name}
+  label="Current Expiry"
+value={formatExpiryDate(customer.expiry_date)}
 />
 
-
-      <DetailRow
-        label="Renewal Date"
-        value={customer.renewal_date}
-      />
-
-      <DetailRow
-        label="Expiry Date"
-        value={customer.expiry_date}
-      />
 
       <DetailRow
         label="Outstanding Due"
         value={`₹${Number(customer.total_due_amount).toLocaleString()}`}
       />
 
-    </View>
+</View>
 
 <View style={styles.card}>
 
@@ -252,62 +306,143 @@ Customer Summary
     Selected Plan
   </Text>
 
-  <Text style={styles.planName}>
-    {plan?.name}
-  </Text>
+  <DetailRow
+    label="Plan"
+    value={plan?.name ?? "-"}
+  />
 
-  <Text style={styles.planPrice}>
-    ₹{Number(plan?.price || 0).toLocaleString()}
-  </Text>
+  <DetailRow
+    label="Price"
+    value={`₹${Number(plan?.price || 0).toLocaleString()}`}
+  />
 
-  <Text style={styles.planValidity}>
-    {plan?.validity_days} Days
-  </Text>
+  <DetailRow
+    label="Validity"
+    value={`${plan?.validity_days || 0} Days`}
+  />
+
+  <TouchableOpacity
+    style={styles.renewButton}
+    onPress={() =>
+      navigation.navigate("SelectPlan", {
+        customerId,
+      })
+    }
+  >
+    <Text style={styles.renewButtonText}>
+      Change Plan
+    </Text>
+  </TouchableOpacity>
 
 </View>
-   
+{preview && (
 
-  </ScrollView>
+<View style={styles.card}>
+
+<Text style={styles.sectionTitle}>
+Renewal Timeline
+</Text>
+
+<DetailRow
+label="Plan Starts"
+
+value={
+preview.renewalType === "active"
+  ? formatPlanStart(preview.effectiveDate)
+  : formatDateTime(new Date())
+}
+/>
+
+<DetailRow
+label="Plan Ends"
+value={formatExpiryDate(preview.newExpiry)}
+/>
+
+<Text
+style={{
+color:"#22C55E",
+fontSize:20,
+fontWeight:"800",
+marginTop:24,
+marginBottom:16,
+}}
+>
+
+Financial Summary
+
+</Text>
+
+<DetailRow
+label="Outstanding Due"
+value={`₹${preview.previousDue.toLocaleString()}`}
+/>
+
+<DetailRow
+label="Plan Charge"
+value={`+ ₹${preview.planCharge.toLocaleString()}`}
+/>
+
+<View
+style={{
+marginTop:20,
+paddingTop:20,
+borderTopWidth:1,
+borderTopColor:"#334155",
+}}
+>
+
+<Text
+style={{
+color:"#94A3B8",
+fontSize:14,
+}}
+>
+
+Total Due After Renewal
+
+</Text>
+
+<Text
+style={{
+color:"#22C55E",
+fontSize:34,
+fontWeight:"800",
+marginTop:8,
+}}
+>
+
+₹{preview.newDue.toLocaleString()}
+
+</Text>
+
+</View>
+
+</View>
+
+)}
+
+  
+</ScrollView>
 
 <View style={styles.bottomBar}>
-
-<View>
-
-<Text style={styles.bottomTitle}>
-Selected Plan
-</Text>
-
-<Text style={styles.bottomPlan}>
-{plan?.name}
-</Text>
-
-<Text style={styles.bottomPrice}>
-₹{Number(plan?.price || 0).toLocaleString()}
- • {plan?.validity_days} Days
-</Text>
-
-</View>
 
 <TouchableOpacity
 style={styles.renewButton}
 onPress={handleRenew}
-disabled={saving || !plan || confirmVisible}
+disabled={saving || !plan || confirmVisible || !customer}
 >
 
 <Text style={styles.renewButtonText}>
 
 {saving
-? "Renewing..."
-: "Renew Customer"}
+  ? "Renewing..."
+  : "Renew Customer"}
 
 </Text>
 
 </TouchableOpacity>
-
 </View>
-
 </View>
-
 <ConfirmationModal
   visible={confirmVisible}
   title="Confirm Renewal"
@@ -341,18 +476,15 @@ Do you want to continue?`}
 
 }
 
-function DetailRow({
+const DetailRow = ({
   label,
   value,
-}:{
-  label:string;
-  value:any;
-}){
-
-  return(
-
+}: {
+  label: string;
+  value: any;
+}) => {
+  return (
     <View style={styles.row}>
-
       <Text style={styles.label}>
         {label}
       </Text>
@@ -360,12 +492,10 @@ function DetailRow({
       <Text style={styles.value}>
         {value ?? "-"}
       </Text>
-
     </View>
-
   );
+};
 
-}
 
 const styles = StyleSheet.create({
   container: {
@@ -386,10 +516,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  card: {
-    backgroundColor: "#1E293B",
-    borderRadius: 20,
-    padding: 20,
+card: {
+  backgroundColor: "#1E293B",
+  borderRadius: 20,
+  padding: 22,
     marginTop: 18,
     borderWidth: 1,
     borderColor: "#334155",
@@ -417,18 +547,18 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "700",
-    marginBottom: 18,
-  },
+sectionTitle: {
+  color: "#FFFFFF",
+  fontSize: 19,
+  fontWeight: "800",
+  marginBottom: 18,
+},
 
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 13,
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "center",
+  paddingVertical: 16,
     borderBottomWidth: 1,
     borderBottomColor: "#334155",
   },
@@ -447,52 +577,19 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-planCard: {
-  backgroundColor: "#0F172A",
-  borderRadius: 14,
-  paddingHorizontal: 16,
-  paddingVertical: 12,
-  marginBottom: 10,
-  borderWidth: 1,
-  borderColor: "#334155",
+
+renewButton: {
+  backgroundColor: "#2563EB",
+  borderRadius: 16,
+  paddingVertical: 18,
+  alignItems: "center",
+  marginTop: 16,
+
+  elevation: 8,
+  shadowColor: "#2563EB",
+  shadowOpacity: 0.35,
+  shadowRadius: 8,
 },
-
-
-
-planName: {
-  color: "#FFFFFF",
-  fontSize: 16,
-  fontWeight: "700",
-},
-
-planPrice: {
-  color: "#22C55E",
-  fontSize: 18,
-  fontWeight: "800",
-},
-
-
-planValidity: {
-  color: "#94A3B8",
-  marginTop: 2,
-  fontSize: 12,
-},
-
-
-  renewButton: {
-    backgroundColor: "#2563EB",
-    borderRadius: 16,
-    paddingVertical: 18,
-    marginTop: 24,
-    marginBottom: 30,
-    alignItems: "center",
-  },
-
-  renewButtonText: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "700",
-  },
 
 bottomBar: {
   backgroundColor: "#1E293B",
@@ -501,23 +598,27 @@ bottomBar: {
   padding: 18,
 },
 
-bottomTitle: {
-  color: "#94A3B8",
-  fontSize: 13,
+plan: {
+  color: "#CBD5E1",
+  fontSize: 16,
+  marginTop: 10,
 },
 
-bottomPlan: {
+status: {
+  fontSize: 15,
+  fontWeight: "700",
+  marginTop: 12,
+  alignSelf:"center",
+  backgroundColor:"#0F172A",
+  paddingHorizontal:14,
+  paddingVertical:6,
+  borderRadius:20,
+},
+
+renewButtonText: {
   color: "#FFFFFF",
-  fontSize: 20,
-  fontWeight: "700",
-  marginTop: 4,
-},
-
-bottomPrice: {
-  color: "#22C55E",
-  marginTop: 2,
-  marginBottom: 14,
-  fontWeight: "700",
+  fontSize: 18,
+  fontWeight: "800",
 },
 
 

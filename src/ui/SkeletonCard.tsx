@@ -5,7 +5,13 @@ View,
 StyleSheet,
 } from "react-native";
 
-export default function SkeletonCard(){
+export default function SkeletonCard({
+  lines = 3,
+  height = 16,
+}:{
+  lines?: number;
+  height?: number;
+}){
 
 return(
 
@@ -13,11 +19,28 @@ return(
 
 <View style={styles.line1}/>
 
-<View style={styles.line2}/>
+{Array.from({
+  length: lines - 1,
+}).map((_, index) => (
 
-<View style={styles.line3}/>
+  <View
+    key={index}
+    style={[
+      styles.line,
+      {
+        height,
+        width:
+          index % 2 === 0
+            ? "100%"
+            : "70%",
+      },
+    ]}
+  />
+
+))}
 
 </View>
+
 
 );
 
@@ -49,32 +72,11 @@ borderRadius:8,
 
 },
 
-line2:{
-
-marginTop:18,
-
-height:16,
-
-width:"100%",
-
-backgroundColor:"#233255",
-
-borderRadius:8,
-
+line:{
+  marginTop:12,
+  backgroundColor:"#233255",
+  borderRadius:8,
 },
 
-line3:{
-
-marginTop:10,
-
-height:16,
-
-width:"70%",
-
-backgroundColor:"#233255",
-
-borderRadius:8,
-
-},
 
 });
