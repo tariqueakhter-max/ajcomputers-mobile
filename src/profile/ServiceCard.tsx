@@ -25,7 +25,7 @@ export default function ServiceCard({
 <View style={styles.card}>
 
 <Text style={styles.heading}>
-📶 Broadband Service
+Current Broadband Plan
 </Text>
 
 <View style={styles.row}>
@@ -46,8 +46,9 @@ Speed
 </Text>
 
 <Text style={styles.value}>
-⚡ {speed}
+{speed}
 </Text>
+
 </View>
 
 </View>
@@ -87,16 +88,21 @@ const styles = StyleSheet.create({
 card:{
 backgroundColor:"#0F1836",
 borderRadius:24,
-padding:20,
+padding:22,
 marginBottom:18,
+borderWidth:1,
+borderColor:"#1E2A52",
 },
+
 
 heading:{
 color:"#D4AF37",
-fontSize:18,
+fontSize:17,
 fontWeight:"800",
-marginBottom:18,
+marginBottom:20,
+letterSpacing:0.5,
 },
+
 
 row:{
 flexDirection:"row",
@@ -107,26 +113,33 @@ marginBottom:14,
 box:{
 width:"48%",
 backgroundColor:"#16213E",
-padding:14,
-borderRadius:16,
+paddingVertical:16,
+paddingHorizontal:14,
+borderRadius:18,
+borderWidth:1,
+borderColor:"#22325C",
 },
+
 
 label:{
 color:"#94A3B8",
 fontSize:12,
+fontWeight:"600",
 },
 
 value:{
 color:"#FFFFFF",
 fontWeight:"800",
+fontSize:16,
 marginTop:8,
 },
 
 price:{
 color:"#16C784",
 fontWeight:"900",
-fontSize:20,
+fontSize:22,
 marginTop:8,
 },
+
 
 });

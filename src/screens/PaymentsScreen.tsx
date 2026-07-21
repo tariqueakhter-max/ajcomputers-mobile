@@ -253,15 +253,37 @@ if (refreshCustomer) {
 
     setProcessing(false);
 
-setPaymentError(
+const message =
+  (error?.description || error?.message || "")
+    .toLowerCase();
 
-error?.description ||
+if (
+  message.includes("cancel") ||
+  message.includes("dismiss") ||
+  message.includes("closed")
+) {
 
-error?.message ||
+  setPaymentError(
+    "You cancelled the payment. No amount has been deducted."
+  );
 
-"Payment Failed"
+} else if (
+  message.includes("network") ||
+  message.includes("internet") ||
+  message.includes("timeout")
+) {
 
-);
+  setPaymentError(
+    "Couldn't connect to the payment server. Please check your internet connection and try again."
+  );
+
+} else {
+
+  setPaymentError(
+    "Your payment couldn't be completed. Please try again in a few moments."
+  );
+
+}
 
 hapticError();
 
@@ -387,19 +409,26 @@ if (
     <ScrollView
   style={styles.container}
   contentContainerStyle={{
-    paddingBottom: 150,
-  }}
+    paddingTop: 12,
+    paddingBottom: 160,
+}}
+
 
   refreshControl={
     <RefreshControl
-      refreshing={refreshing}
-      onRefresh={refreshPayments}
-    />
+  refreshing={refreshing}
+  onRefresh={refreshPayments}
+  colors={["#D4AF37"]}
+  tintColor="#D4AF37"
+  progressBackgroundColor="#071126"
+/>
+
+
   }
 >
 
       <Text style={styles.title}>
-        Payments
+        Payment Center
       </Text>
 
 
@@ -418,94 +447,72 @@ if (
 ) > 0 && (
 
 <>
-  <PaymentSummaryCard
 
+<View style={styles.quickPayCard}>
+
+<PaymentSummaryCard
   dueAmount={Number(
     customerData.total_due_amount || 0
   )}
 />
 
-
 {Number(customerData.total_due_amount || 0) > 2000 && (
 
+<View style={styles.quickRow}>
+
+<View style={styles.quickItem}>
 <PaymentOptionCard
-  title="50% Payment"
-  amount={Math.ceil(
-    Number(customerData.total_due_amount || 0) * 0.50
-  )}
-  color="#2563EB"
-  onPress={() =>
-    handlePayment(
-      Math.ceil(
-        Number(customerData.total_due_amount || 0) * 0.50
-      )
-    )
-  }
-/>
-
-
+title="50% Payment"
+amount={Math.ceil(
+Number(customerData.total_due_amount || 0)*0.5
 )}
-
-
-{Number(customerData.total_due_amount || 0) > 2000 && (
-
-<PaymentOptionCard
-  title="75% Payment"
-  amount={Math.ceil(
-    Number(customerData.total_due_amount || 0) * 0.75
-  )}
-  color="#F59E0B"
-  onPress={() =>
-    handlePayment(
-      Math.ceil(
-        Number(customerData.total_due_amount || 0) * 0.75
-      )
-    )
-  }
-/>
-
-
+color="#2563EB"
+onPress={()=>
+handlePayment(
+Math.ceil(
+Number(customerData.total_due_amount || 0)*0.5
+)
 )}
-
-
-<View
-  style={{
-    alignItems: "center",
-    marginBottom: 8,
-  }}
->
-  <Text
-    style={{
-      color: "#16A34A",
-      fontWeight: "700",
-      fontSize: 13,
-    }}
-  >
-    ⭐ Recommended for uninterrupted service
-  </Text>
+/>
 </View>
 
+<View style={styles.quickItem}>
 <PaymentOptionCard
-  title="⭐ Full Payment (Recommended)"
-  amount={Number(
-    customerData.total_due_amount || 0
-  )}
-  color="#16A34A"
-  onPress={() =>
-    handlePayment(
-      Number(customerData.total_due_amount || 0)
-    )
-  }
+title="75% Payment"
+amount={Math.ceil(
+Number(customerData.total_due_amount || 0)*0.75
+)}
+color="#F59E0B"
+onPress={()=>
+handlePayment(
+Math.ceil(
+Number(customerData.total_due_amount || 0)*0.75
+)
+)}
 />
+</View>
 
-
-</>
+</View>
 
 )}
 
-<Text style={styles.count}>
-  Total Payments: {payments.length}
-</Text>
+<PaymentOptionCard
+title="⭐ Full Payment"
+amount={Number(
+customerData.total_due_amount || 0
+)}
+color="#16A34A"
+onPress={()=>
+handlePayment(
+Number(
+customerData.total_due_amount || 0
+)
+)}
+/>
+
+</View>
+
+
 
 {showSuccess && (
   <View style={styles.successBanner}>
@@ -515,49 +522,98 @@ if (
   </View>
 )}
 
-
 <View style={styles.summaryCard}>
-  <Text style={styles.summaryLabel}>
-    Total Paid
-  </Text>
 
-  <Text style={styles.summaryAmount}>
-    ₹{totalPaid}
-  </Text>
+<View style={styles.summaryRow}>
+
+<View style={{ flex: 1 }}>
+<Text style={styles.summaryLabel}>
+Total Paid
+</Text>
+
+<Text style={styles.summaryAmount}>
+₹{totalPaid}
+</Text>
+</View>
+
+<View style={styles.summaryDivider} />
+
+<View style={{ flex: 1 }}>
+<Text style={styles.summaryLabel}>
+Payments
+</Text>
+
+<Text style={styles.summaryAmount}>
+{payments.length}
+</Text>
+</View>
+
 </View>
 
 {latestPayment && (
-  <View style={styles.latestCard}>
-    <Text style={styles.latestTitle}>
-      Latest Payment
-    </Text>
 
-    <Text style={styles.latestAmount}>
-      ₹{latestPayment.amount}
-    </Text>
+<View style={styles.lastPaymentBox}>
 
-    <Text style={styles.latestDate}>
-      {formatDate(
-        latestPayment.payment_date
-      )}
-    </Text>
+<Text style={styles.lastPaymentTitle}>
+Latest Payment
+</Text>
+
+<Text style={styles.lastPaymentValue}>
+₹{latestPayment.amount}
+</Text>
+
+<Text style={styles.lastPaymentDate}>
+{formatDate(latestPayment.payment_date)}
+</Text>
+
 </View>
 
 )}
-     {payments.map((payment, index) => (
 
-<PaymentHistoryCard
-  key={index}
-  payment={payment}
+</View>
+
+
+<TouchableOpacity
+  style={styles.historyCard}
+  activeOpacity={0.9}
   onPress={() =>
-    setSelectedPayment(payment)
+    setActiveTab("payment-history")
   }
-/>
+>
 
+<View style={styles.historyLeft}>
 
-))}
+<View style={styles.historyIcon}>
+  <Text style={styles.historyEmoji}>
+    📜
+  </Text>
+</View>
+
+<View style={{ flex: 1 }}>
+  <Text style={styles.historyCardTitle}>
+    Payment History
+  </Text>
+
+  <Text style={styles.historyCardSubtitle}>
+    Browse all {payments.length} payment
+    {payments.length !== 1 ? "s" : ""}
+  </Text>
+</View>
+
+</View>
+
+<Text style={styles.historyArrow}>
+  ›
+</Text>
+
+</TouchableOpacity>
+
+</>
+
+)}
 
 <PaymentReceiptModal
+
   visible={!!selectedPayment}
   payment={selectedPayment}
   customer={customer}
@@ -565,6 +621,8 @@ if (
     setSelectedPayment(null)
   }
 />
+
+
 
 <PaymentProcessingOverlay
   visible={processing}
@@ -599,166 +657,409 @@ if (
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#071126",
-    padding: 20,
+
+container:{
+  flex:1,
+  backgroundColor:"#071126",
+  paddingHorizontal:18,
+},
+
+title:{
+  color:"#FFFFFF",
+  fontSize:28,
+  fontWeight:"900",
+  letterSpacing:-0.8,
+  marginTop:18,
+  marginBottom:18,
+},
+
+count:{
+  color:"#7E8CA8",
+  fontSize:13,
+  marginBottom:18,
+},
+
+receiptLabel:{
+  color:"#8E9FC7",
+  fontSize:12,
+  marginTop:12,
+},
+
+receiptValue:{
+  color:"#FFFFFF",
+  fontSize:15,
+  fontWeight:"800",
+  marginTop:4,
+  textAlign:"center",
+},
+
+successDescription:{
+  color:"#B8C5E3",
+  textAlign:"center",
+  marginTop:10,
+  fontSize:13,
+},
+
+successBanner:{
+  backgroundColor:"#123924",
+  borderWidth:1,
+  borderColor:"#1CCB73",
+
+  borderRadius:18,
+
+  paddingVertical:12,
+
+  marginBottom:16,
+
+  alignItems:"center",
+},
+
+successText:{
+  color:"#E8FFF3",
+  fontWeight:"900",
+  fontSize:14,
+},
+
+quickPayCard:{
+  backgroundColor:"#0E1935",
+
+  borderRadius:26,
+
+  padding:18,
+
+  marginBottom:18,
+
+  borderWidth:1,
+
+  borderColor:"rgba(212,175,55,0.18)",
+
+  shadowColor:"#000",
+
+  shadowOpacity:.28,
+
+  shadowRadius:16,
+
+  shadowOffset:{
+    width:0,
+    height:6,
   },
 
-
-receiptLabel: {
-  color: "#9AA8D8",
-  marginTop: 14,
-  fontSize: 12,
+  elevation:10,
 },
 
-receiptValue: {
-  color: "#FFFFFF",
-  fontWeight: "700",
-  marginTop: 4,
-  textAlign: "center",
+quickRow:{
+  flexDirection:"row",
+  justifyContent:"space-between",
+
+  marginTop:12,
+  marginBottom:12,
 },
 
-successDescription: {
-  color: "#FFFFFF",
-  textAlign: "center",
-  marginTop: 12,
-  opacity: 0.8,
+quickItem:{
+  flex:1,
 },
 
+summaryCard:{
+  backgroundColor:"#0E1935",
 
-payCard: {
-  backgroundColor: "#0F1836",
-  borderRadius: 20,
-  padding: 20,
-  marginBottom: 20,
+  borderRadius:22,
+
+  padding:18,
+
+  marginBottom:18,
+
+  borderWidth:1,
+
+  borderColor:"rgba(255,255,255,.06)",
 },
 
-payTitle: {
-  color: "#9AA8D8",
-  fontSize: 14,
+summaryRow:{
+  flexDirection:"row",
+
+  alignItems:"center",
 },
 
-payAmount: {
-  color: "#D4AF37",
-  fontSize: 30,
-  fontWeight: "800",
-  marginTop: 10,
-  marginBottom: 16,
+summaryDivider:{
+  width:1,
+
+  height:54,
+
+  backgroundColor:"rgba(255,255,255,.08)",
+
+  marginHorizontal:18,
 },
 
-payButton: {
-  backgroundColor: "#D4AF37",
-  paddingVertical: 14,
-  borderRadius: 14,
-  marginBottom: 10,
+summaryLabel:{
+  color:"#8E9FC7",
+
+  fontSize:12,
+
+  fontWeight:"700",
 },
 
-payButtonText: {
-  color: "#071126",
-  fontWeight: "800",
-  textAlign: "center",
+summaryAmount:{
+  color:"#FFFFFF",
+
+  fontSize:27,
+
+  fontWeight:"900",
+
+  marginTop:6,
+
+  letterSpacing:-0.5,
 },
 
-label: {
-  color: "#9AA8D8",
-  fontSize: 12,
-  marginBottom: 6,
+lastPaymentBox:{
+  marginTop:16,
+
+  backgroundColor:"#081225",
+
+  borderRadius:18,
+
+  padding:15,
+
+  borderWidth:1,
+
+  borderColor:"rgba(255,255,255,.05)",
 },
 
-latestCard: {
-  backgroundColor: "#0F1836",
-  borderRadius: 20,
-  padding: 20,
-  marginBottom: 20,
+lastPaymentTitle:{
+  color:"#7E8CA8",
+
+  fontSize:12,
+
+  fontWeight:"700",
 },
 
-latestTitle: {
-  color: "#9AA8D8",
-  fontSize: 14,
+lastPaymentValue:{
+  color:"#4ADE80",
+
+  fontSize:24,
+
+  fontWeight:"900",
+
+  marginTop:5,
 },
 
-latestAmount: {
-  color: "#16C784",
-  fontSize: 24,
-  fontWeight: "800",
-  marginTop: 8,
+lastPaymentDate:{
+  color:"#D8E2F8",
+
+  marginTop:4,
+
+  fontSize:12,
 },
 
-latestDate: {
-  color: "#FFFFFF",
-  marginTop: 8,
+historyCard:{
+  backgroundColor:"#0E1935",
+
+  borderRadius:22,
+
+  padding:18,
+
+  marginBottom:24,
+
+  borderWidth:1,
+
+  borderColor:"rgba(255,255,255,.06)",
+
+  flexDirection:"row",
+
+  alignItems:"center",
+
+  justifyContent:"space-between",
 },
 
-  title: {
-    color: "#D4AF37",
-    fontSize: 24,
-    fontWeight: "800",
-    marginTop: 60,
-    marginBottom: 20,
-  },
+historyLeft:{
+  flexDirection:"row",
 
-  count: {
-    color: "#FFFFFF",
-    marginBottom: 20,
-  },
+  alignItems:"center",
 
-successBanner: {
-  backgroundColor: "#0ECB81",
-  padding: 12,
-  borderRadius: 14,
-  marginBottom: 16,
+  flex:1,
 },
 
-successText: {
-  color: "#FFFFFF",
-  fontWeight: "700",
-  textAlign: "center",
+historyIcon:{
+  width:46,
+  height:46,
+  borderRadius:23,
+
+  backgroundColor:"rgba(212,175,55,.12)",
+
+  justifyContent:"center",
+
+  alignItems:"center",
+
+  marginRight:14,
+
+  borderWidth:1,
+
+  borderColor:"rgba(212,175,55,.18)",
 },
 
-  summaryCard: {
-    backgroundColor: "#0F1836",
-    padding: 20,
-    borderRadius: 20,
-    marginBottom: 20,
-  },
-
-  summaryLabel: {
-    color: "#9AA8D8",
-    fontSize: 14,
-  },
-
-  summaryAmount: {
-    color: "#D4AF37",
-    fontSize: 26,
-    fontWeight: "800",
-    marginTop: 8,
-  },
-
-
-fullPaymentNotice: {
-  backgroundColor: "#1E293B",
-  borderWidth: 1,
-  borderColor: "#D4AF37",
-  borderRadius: 16,
-  padding: 14,
-  marginBottom: 16,
+historyEmoji:{
+  fontSize:20,
 },
 
-fullPaymentNoticeTitle: {
-  color: "#D4AF37",
-  fontSize: 15,
-  fontWeight: "800",
-  textAlign: "center",
+historyCardTitle:{
+  color:"#FFFFFF",
+
+  fontSize:16,
+
+  fontWeight:"900",
 },
 
-fullPaymentNoticeText: {
-  color: "#FFFFFF",
-  fontSize: 13,
-  marginTop: 6,
-  textAlign: "center",
-  opacity: 0.9,
+historyCardSubtitle:{
+  color:"#8E9FC7",
+
+  fontSize:12,
+
+  marginTop:4,
 },
 
+historyArrow:{
+  color:"#FFD66E",
+
+  fontSize:26,
+
+  fontWeight:"900",
+},
+
+payCard:{
+  backgroundColor:"#0E1935",
+
+  borderRadius:22,
+
+  padding:18,
+
+  marginBottom:18,
+
+  borderWidth:1,
+
+  borderColor:"rgba(255,255,255,.06)",
+},
+
+payTitle:{
+  color:"#8E9FC7",
+
+  fontSize:13,
+
+  fontWeight:"700",
+},
+
+payAmount:{
+  color:"#FFD66E",
+
+  fontSize:28,
+
+  fontWeight:"900",
+
+  marginTop:8,
+
+  marginBottom:14,
+},
+
+payButton:{
+  backgroundColor:"#D4AF37",
+
+  borderRadius:14,
+
+  paddingVertical:12,
+
+  alignItems:"center",
+},
+
+payButtonText:{
+  color:"#071126",
+
+  fontSize:15,
+
+  fontWeight:"900",
+
+  letterSpacing:.5,
+},
+
+label:{
+  color:"#8E9FC7",
+
+  fontSize:12,
+
+  marginBottom:6,
+},
+
+latestCard:{
+  backgroundColor:"#0E1935",
+
+  borderRadius:22,
+
+  padding:18,
+
+  marginBottom:18,
+
+  borderWidth:1,
+
+  borderColor:"rgba(255,255,255,.06)",
+},
+
+latestTitle:{
+  color:"#8E9FC7",
+
+  fontSize:13,
+
+  fontWeight:"700",
+},
+
+latestAmount:{
+  color:"#4ADE80",
+
+  fontSize:24,
+
+  fontWeight:"900",
+
+  marginTop:6,
+},
+
+latestDate:{
+  color:"#D8E2F8",
+
+  marginTop:5,
+
+  fontSize:12,
+},
+
+fullPaymentNotice:{
+  backgroundColor:"rgba(212,175,55,.08)",
+
+  borderRadius:18,
+
+  padding:14,
+
+  marginBottom:16,
+
+  borderWidth:1,
+
+  borderColor:"rgba(212,175,55,.25)",
+},
+
+fullPaymentNoticeTitle:{
+  color:"#FFD66E",
+
+  fontSize:14,
+
+  fontWeight:"900",
+
+  textAlign:"center",
+},
+
+fullPaymentNoticeText:{
+  color:"#DCE5FA",
+
+  fontSize:12,
+
+  marginTop:6,
+
+  textAlign:"center",
+
+  lineHeight:18,
+},
 
 });
+

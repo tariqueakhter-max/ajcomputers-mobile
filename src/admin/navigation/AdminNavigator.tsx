@@ -1,4 +1,8 @@
 import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  View,
+} from "react-native";
 import { NavigationContainer, } from "@react-navigation/native";
 import { createNativeStackNavigator, } from "@react-navigation/native-stack";
 import AdminLoginScreen from "../screens/AdminLoginScreen";
@@ -9,6 +13,7 @@ import ReceivePaymentScreen from "../screens/ReceivePaymentScreen";
 import TicketsScreen from "../screens/TicketsScreen";
 import TicketDetailsScreen from "../screens/TicketDetailsScreen";
 import AnnouncementsScreen from "../screens/AnnouncementsScreen";
+import NotificationCenterScreen from "../screens/NotificationCenterScreen";
 import AnalyticsScreen from "../screens/AnalyticsScreen";
 import SettingsScreen from "../screens/SettingsScreen";
 import PaymentsExplorerScreen from "../screens/PaymentsExplorerScreen";
@@ -29,6 +34,8 @@ import CompanyInformationScreen from "../screens/CompanyInformationScreen";
 import AdminProfileScreen from "../screens/AdminProfileScreen";
 import AdminChangePasswordScreen from "../screens/AdminChangePasswordScreen";
 import AboutScreen from "../screens/AboutScreen";
+import AppUpdatesScreen from "../screens/AppUpdatesScreen";
+import PublishUpdateScreen from "../screens/PublishUpdateScreen";
 import DailyReportScreen from "../screens/DailyReportScreen";
 import MonthlyReportScreen from "../screens/MonthlyReportScreen";
 import AddPlanScreen from "../screens/AddPlanScreen";
@@ -54,20 +61,46 @@ export default function AdminNavigator() {
 
   }, []);
 
-  async function checkLogin() {
+async function checkLogin() {
+
+  try {
 
     const admin =
       await getAdminSession();
 
     setLoggedIn(!!admin);
 
+  } catch (error) {
+
+    console.error("Admin session check failed:", error);
+
+    setLoggedIn(false);
+
+  } finally {
+
     setLoading(false);
 
   }
 
-  if (loading) {
-    return null;
-  }
+}
+
+if (loading) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#0f172a",
+      }}
+    >
+      <ActivityIndicator
+        size="large"
+        color="#22c55e"
+      />
+    </View>
+  );
+}
 
   return (
 
@@ -209,9 +242,16 @@ export default function AdminNavigator() {
 />
 
         <Stack.Screen
-          name="Announcements"
-          component={AnnouncementsScreen}
-        />
+  name="NotificationCenter"
+  component={NotificationCenterScreen}
+/>
+
+<Stack.Screen
+  name="Announcements"
+  component={AnnouncementsScreen}
+/>
+
+
 
 <Stack.Screen
   name="CreateAnnouncement"
@@ -317,6 +357,22 @@ export default function AdminNavigator() {
   component={AboutScreen}
   options={{
     title: "About",
+  }}
+/>
+
+<Stack.Screen
+  name="AppUpdates"
+  component={AppUpdatesScreen}
+  options={{
+    headerShown: false,
+  }}
+/>
+
+<Stack.Screen
+  name="PublishUpdate"
+  component={PublishUpdateScreen}
+  options={{
+    headerShown: false,
   }}
 />
 

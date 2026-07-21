@@ -10,22 +10,27 @@ import {
 type Props = {
   onChangePassword: () => void;
   onSupport: () => void;
+  onCheckUpdates: () => void;
   onLogout: () => void;
 };
+
 
 export default function SettingsCard({
   onChangePassword,
   onSupport,
+  onCheckUpdates,
   onLogout,
 }: Props) {
+
 
   return (
 
 <View style={styles.card}>
 
 <Text style={styles.heading}>
-⚙ Settings
+Account & Settings
 </Text>
+
 
 <TouchableOpacity
 style={styles.item}
@@ -66,6 +71,29 @@ Contact Support
 
 <Text style={styles.subtitle}>
 Need help? Contact AJCOMPUTERS
+</Text>
+</View>
+
+<Text style={styles.arrow}>›</Text>
+
+</TouchableOpacity>
+
+<TouchableOpacity
+style={styles.item}
+onPress={onCheckUpdates}
+>
+
+<Text style={styles.icon}>
+⬆️
+</Text>
+
+<View style={styles.textArea}>
+<Text style={styles.title}>
+Check for Updates
+</Text>
+
+<Text style={styles.subtitle}>
+Download the latest AJCOMPUTERS app
 </Text>
 </View>
 
@@ -129,33 +157,42 @@ const styles = StyleSheet.create({
 card:{
 backgroundColor:"#0F1836",
 borderRadius:24,
-padding:20,
+padding:22,
 marginBottom:30,
+borderWidth:1,
+borderColor:"#1E2A52",
 },
+
 
 heading:{
 color:"#D4AF37",
-fontSize:18,
+fontSize:17,
 fontWeight:"800",
-marginBottom:18,
+marginBottom:20,
+letterSpacing:0.5,
 },
 
 item:{
 flexDirection:"row",
 alignItems:"center",
-paddingVertical:16,
+paddingVertical:18,
 borderBottomWidth:1,
-borderBottomColor:"rgba(255,255,255,.06)",
+borderBottomColor:"#1E2A52",
 },
+
 
 logout:{
 borderBottomWidth:0,
+paddingTop:18,
 },
 
+
 icon:{
-fontSize:24,
-width:40,
+fontSize:26,
+width:42,
+textAlign:"center",
 },
+
 
 textArea:{
 flex:1,
@@ -164,35 +201,43 @@ flex:1,
 title:{
 color:"#FFFFFF",
 fontSize:16,
-fontWeight:"700",
+fontWeight:"800",
 },
 
 subtitle:{
 color:"#94A3B8",
-marginTop:4,
-fontSize:12,
+marginTop:5,
+fontSize:13,
 },
+
 
 arrow:{
 color:"#D4AF37",
-fontSize:24,
-fontWeight:"700",
+fontSize:22,
+fontWeight:"800",
 },
 
+
 footer:{
-marginTop:24,
+marginTop:28,
+paddingTop:20,
+borderTopWidth:1,
+borderTopColor:"#1E2A52",
 alignItems:"center",
 },
 
 version:{
 color:"#D4AF37",
 fontWeight:"800",
+fontSize:15,
 },
+
 
 build:{
 color:"#94A3B8",
 marginTop:6,
-fontSize:12,
+fontSize:13,
 },
+
 
 });

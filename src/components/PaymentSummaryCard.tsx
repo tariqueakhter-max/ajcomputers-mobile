@@ -27,146 +27,101 @@ export default function PaymentSummaryCard({
       ? "#F59E0B"
       : "#EF4444";
 
-  return (
+return (
 
 <View style={styles.card}>
 
-<Text style={styles.heading}>
-Outstanding Due
+<View style={styles.topRow}>
+
+<View>
+
+<Text style={styles.label}>
+Outstanding Balance
 </Text>
 
 <Text style={styles.amount}>
-₹{dueAmount.toLocaleString("en-IN")}
-</Text>
-
-<View
-style={[
-styles.statusBox,
-{
-backgroundColor:statusColor,
-},
-]}
->
-
-<Text style={styles.status}>
-{status}
+₹{dueAmount.toLocaleString()}
 </Text>
 
 </View>
 
-<View style={styles.divider}/>
-
-<View style={styles.footer}>
-
-<Text style={styles.footerTitle}>
-Powered by
+<View style={styles.iconCircle}>
+<Text style={styles.icon}>
+💳
 </Text>
-
-<Text style={styles.footerValue}>
-Razorpay Secure Payment
-</Text>
-
 </View>
 
 </View>
 
-  );
+<View style={styles.divider} />
+
+<Text style={styles.message}>
+Pay now to keep your broadband service active
+</Text>
+
+</View>
+
+);
+
+
 
 }
 
-const styles=StyleSheet.create({
+
+
+const styles = StyleSheet.create({
 
 card:{
 backgroundColor:"#0F1836",
-
-borderRadius:30,
-
-padding:24,
-
-marginBottom:20,
-
-borderWidth:2,
-
-borderColor:"rgba(212,175,55,0.25)",
-
-shadowColor:"#D4AF37",
-
-shadowOpacity:.30,
-
-shadowRadius:18,
-
-shadowOffset:{
-width:0,
-height:8,
+borderRadius:24,
+padding:22,
+marginBottom:22,
+borderWidth:1,
+borderColor:"#23325A",
 },
 
-elevation:12,
+topRow:{
+flexDirection:"row",
+justifyContent:"space-between",
+alignItems:"center",
 },
 
-heading:{
-color:"#9AA8D8",
-
+label:{
+color:"#94A3B8",
 fontSize:14,
-
-textAlign:"center",
-
-letterSpacing:1,
+fontWeight:"600",
 },
 
 amount:{
-color:"#D4AF37",
-
-fontSize:44,
-
-fontWeight:"900",
-
-textAlign:"center",
-
-marginTop:14,
-},
-
-statusBox:{
-alignSelf:"center",
-
-paddingHorizontal:18,
-
-paddingVertical:8,
-
-borderRadius:30,
-
-marginTop:18,
-},
-
-status:{
 color:"#FFFFFF",
+fontSize:34,
+fontWeight:"900",
+marginTop:8,
+},
 
-fontWeight:"800",
+iconCircle:{
+width:58,
+height:58,
+borderRadius:29,
+backgroundColor:"#D4AF3720",
+justifyContent:"center",
+alignItems:"center",
+},
+
+icon:{
+fontSize:28,
 },
 
 divider:{
 height:1,
-
-backgroundColor:"rgba(255,255,255,.08)",
-
-marginVertical:22,
+backgroundColor:"#22325C",
+marginVertical:18,
 },
 
-footer:{
-alignItems:"center",
-},
-
-footerTitle:{
-color:"#7C8DB8",
-
-fontSize:12,
-},
-
-footerValue:{
-color:"#FFFFFF",
-
-fontWeight:"700",
-
-marginTop:4,
+message:{
+color:"#16C784",
+fontSize:13,
+fontWeight:"600",
 },
 
 });

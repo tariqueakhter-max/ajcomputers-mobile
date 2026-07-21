@@ -71,9 +71,42 @@ backgroundColor:color,
 
 </View>
 
+<View style={styles.titleRow}>
+
+<View style={{ flex: 1 }}>
+
 <Text style={styles.title}>
-{title}
+{
+title.includes("50")
+? "50% Payment"
+: title.includes("75")
+? "75% Payment"
+: "Full Payment"
+}
 </Text>
+
+<Text style={styles.subtitle}>
+{
+title.includes("Full")
+? "Recommended"
+: "Partial Payment"
+}
+</Text>
+
+</View>
+
+<Text style={styles.percentBadge}>
+{
+title.includes("50")
+? "50%"
+: title.includes("75")
+? "75%"
+: "100%"
+}
+</Text>
+
+</View>
+
 
 <Text
 style={[
@@ -86,9 +119,21 @@ color,
 ₹{amount.toLocaleString("en-IN")}
 </Text>
 
-<Text style={styles.tapText}>
-Tap to Pay
+<View style={styles.divider}/>
+
+
+<View style={styles.payButton}>
+
+<Text style={styles.payNowText}>
+⚡ PAY ₹{amount.toLocaleString("en-IN")} NOW
 </Text>
+
+<Text style={styles.paySubText}>
+Secure payment via Razorpay
+</Text>
+
+</View>
+
 
 </TouchableOpacity>
 
@@ -98,98 +143,157 @@ Tap to Pay
 const styles = StyleSheet.create({
 
 card:{
-backgroundColor:"#0F1836",
+  backgroundColor:"#0D152B",
 
-borderRadius:24,
+  borderRadius:22,
 
-padding:20,
+  paddingHorizontal:16,
+  paddingVertical:15,
 
-marginBottom:16,
+  marginBottom:10,
 
-borderWidth:1,
+  borderWidth:1,
+  borderColor:"rgba(212,175,55,0.18)",
 
-borderColor:"rgba(255,255,255,0.08)",
-
-shadowColor:"#000",
-
-shadowOpacity:.35,
-
-shadowRadius:10,
-
-shadowOffset:{
-width:0,
-height:5,
-},
-
-elevation:8,
+  overflow:"hidden",
 },
 
 header:{
-flexDirection:"row",
-
-justifyContent:"space-between",
-
-alignItems:"center",
+  flexDirection:"row",
+  justifyContent:"space-between",
+  alignItems:"center",
 },
 
 iconCircle:{
-width:44,
+  width:42,
+  height:42,
+  borderRadius:21,
 
-height:44,
+  justifyContent:"center",
+  alignItems:"center",
 
-borderRadius:22,
-
-justifyContent:"center",
-
-alignItems:"center",
+  borderWidth:1,
+  borderColor:"rgba(255,255,255,0.10)",
 },
 
 icon:{
-fontSize:20,
+  fontSize:18,
 },
 
 badge:{
-backgroundColor:"#D4AF37",
+  backgroundColor:"#D4AF37",
 
-paddingHorizontal:10,
+  paddingHorizontal:10,
+  paddingVertical:5,
 
-paddingVertical:4,
-
-borderRadius:20,
+  borderRadius:20,
 },
 
 badgeText:{
-color:"#071126",
+  color:"#071126",
 
-fontSize:10,
+  fontSize:10,
 
-fontWeight:"800",
+  fontWeight:"900",
+
+  letterSpacing:.6,
+},
+
+titleRow:{
+  flexDirection:"row",
+  justifyContent:"space-between",
+  alignItems:"flex-start",
+
+  marginTop:14,
 },
 
 title:{
-color:"#FFFFFF",
+  color:"#FFFFFF",
 
-fontSize:18,
+  fontSize:17,
 
-fontWeight:"800",
+  fontWeight:"900",
+},
 
-marginTop:16,
+subtitle:{
+  color:"#7D8CB3",
+
+  fontSize:12,
+
+  marginTop:3,
+},
+
+percentBadge:{
+  backgroundColor:"#1B274A",
+
+  color:"#FFD66E",
+
+  fontSize:11,
+
+  fontWeight:"900",
+
+  paddingHorizontal:10,
+
+  paddingVertical:5,
+
+  borderRadius:14,
+
+  overflow:"hidden",
 },
 
 amount:{
-fontSize:32,
+  color:"#FFFFFF",
 
-fontWeight:"900",
+  fontSize:31,
 
-marginTop:10,
+  fontWeight:"900",
+
+  marginTop:12,
+
+  letterSpacing:-0.8,
 },
 
-tapText:{
-color:"#94A3B8",
+divider:{
+  height:1,
 
-fontSize:12,
+  backgroundColor:"rgba(255,255,255,0.07)",
 
-marginTop:10,
+  marginVertical:14,
+},
+
+payButton:{
+  backgroundColor:"#D4AF37",
+
+  borderRadius:16,
+
+  paddingVertical:12,
+
+  justifyContent:"center",
+
+  alignItems:"center",
+},
+
+payNowText:{
+  color:"#071126",
+
+  fontSize:15,
+
+  fontWeight:"900",
+
+  letterSpacing:.8,
+},
+
+paySubText:{
+  color:"#5E4700",
+
+  fontSize:10,
+
+  marginTop:3,
+
+  fontWeight:"700",
+
+  opacity:.9,
 },
 
 });
+

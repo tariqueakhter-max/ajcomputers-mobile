@@ -4,7 +4,10 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
+  View,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+
 
 type Props = {
   title: string;
@@ -15,34 +18,72 @@ export default function ActionButton({
   title,
   onPress,
 }: Props) {
-  return (
-    <TouchableOpacity
-      style={styles.button}
-      onPress={onPress}
-      activeOpacity={0.8}
+  
+return (
+  <TouchableOpacity
+    style={styles.button}
+    onPress={onPress}
+    activeOpacity={0.9}
+  >
+    <LinearGradient
+      colors={["#F4D35E", "#D4AF37", "#B8891D"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 0 }}
+      style={styles.gradient}
     >
-      <Text style={styles.text}>
-        {title}
-      </Text>
-    </TouchableOpacity>
-  );
+      <View style={styles.innerContent}>
+        <Text style={styles.icon}>
+          💳
+        </Text>
+
+        <Text style={styles.text}>
+          {title}
+        </Text>
+      </View>
+    </LinearGradient>
+  </TouchableOpacity>
+);
+
 }
 
 const styles = StyleSheet.create({
-  button: {
-    backgroundColor: "#101A3A",
-    borderRadius: 22,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#1E2B52",
-  },
 
-  text: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
-    textAlign: "center",
+button:{
+  borderRadius:20,
+  overflow:"hidden",
+  elevation:8,
+  shadowColor:"#D4AF37",
+  shadowOpacity:0.35,
+  shadowRadius:12,
+  shadowOffset:{
+    width:0,
+    height:5,
   },
+},
+
+gradient:{
+  borderRadius:20,
+  paddingVertical:14,
+  paddingHorizontal:20,
+},
+
+innerContent:{
+  flexDirection:"row",
+  justifyContent:"center",
+  alignItems:"center",
+},
+
+icon:{
+  fontSize:18,
+  marginRight:10,
+},
+
+text:{
+  color:"#071126",
+  fontSize:16,
+  fontWeight:"800",
+  textAlign:"center",
+},
+
 });
+

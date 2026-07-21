@@ -22,10 +22,12 @@ export default function SupportScreen() {
 
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{
-        padding: 20,
-        paddingBottom: 120,
-      }}
+contentContainerStyle={{
+  paddingTop: 12,
+  paddingHorizontal: 20,
+  paddingBottom: 140,
+}}
+
       showsVerticalScrollIndicator={false}
     >
 
@@ -63,7 +65,7 @@ export default function SupportScreen() {
 
       <SupportButton
         icon="🌐"
-        title="Visit Website"
+        title="AJCOMPUTERS Website"
         onPress={() =>
           Linking.openURL(
 APP.WEBSITE

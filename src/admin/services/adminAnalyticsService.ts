@@ -20,8 +20,8 @@ const [
     supabase.from("announcements").select("*"),
   ]);
 
-  const ticketList = tickets.data || [];
-  const announcementList = announcements.data || [];
+const ticketList = tickets.data ?? [];
+const announcementList = announcements.data ?? [];
 
   return {
     totalCustomers:
@@ -65,7 +65,7 @@ export async function getRecentPayments(limit = 10) {
 
   if (error) throw error;
 
-  return data || [];
+return data ?? [];
 }
 
 export async function getRecentCustomers(limit = 10) {

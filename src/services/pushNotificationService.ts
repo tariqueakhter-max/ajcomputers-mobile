@@ -25,9 +25,17 @@ Notifications.addNotificationReceivedListener((notification) => {
 });
 
 Notifications.addNotificationResponseReceivedListener((response) => {
+
   console.log("👆 Notification tapped:");
   console.log(response);
+
+  const data =
+    response.notification.request.content.data;
+
+  console.log("Notification Data:", data);
+
 });
+
 
 export async function registerForPushNotifications(
   customerId: string

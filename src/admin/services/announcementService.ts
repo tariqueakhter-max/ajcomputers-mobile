@@ -4,7 +4,7 @@ import { supabase } from "../../lib/supabase";
 
 export async function getAnnouncements() {
   const { data, error } = await supabase
-    .from("announcements")
+    .from("app_announcements")
     .select("*")
     .order("created_at", { ascending: false });
 
@@ -16,21 +16,25 @@ export async function getAnnouncements() {
 export async function createAnnouncement({
   title,
   message,
-  priority = "Normal",
-  createdBy = "Admin",
+  priority = "normal",
+  recipient_type = "all",
+  recipient_customer_id = null,
 }: {
   title: string;
   message: string;
   priority?: string;
-  createdBy?: string;
+  recipient_type?: string;
+  recipient_customer_id?: string | null;
 }) {
   const { error } = await supabase
-    .from("announcements")
+    .from("app_announcements")
     .insert({
       title,
       message,
       priority,
-      created_by: createdBy,
+      recipient_type,
+      recipient_customer_id,
+      is_active: true,
       created_at: new Date().toISOString(),
     });
 
@@ -39,6 +43,7 @@ export async function createAnnouncement({
   return true;
 }
 
+
 export async function updateAnnouncement(
   id: string,
   title: string,
@@ -46,12 +51,11 @@ export async function updateAnnouncement(
   priority: string
 ) {
   const { error } = await supabase
-    .from("announcements")
+    .from("app_announcements")
     .update({
       title,
       message,
       priority,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", id);
 
@@ -59,25 +63,12 @@ export async function updateAnnouncement(
 
   return true;
 }
+
 
 export async function deleteAnnouncement(id: string) {
   const { error } = await supabase
-    .from("announcements")
+    .from("app_announcements")
     .delete()
-    .eq("id", id);
-
-  if (error) throw error;
-
-  return true;
-}
-
-export async function publishAnnouncement(id: string) {
-  const { error } = await supabase
-    .from("announcements")
-    .update({
-      is_published: true,
-      published_at: new Date().toISOString(),
-    })
     .eq("id", id);
 
   if (error) throw error;

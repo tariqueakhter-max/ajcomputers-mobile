@@ -1,19 +1,22 @@
 import AdminNavigator from "./src/admin/navigation/AdminNavigator";
 import { registerForPushNotifications, } from "./src/services/pushNotificationService";
 import { supabase } from "./src/lib/supabase";
-import NotificationsScreen from "./src/screens/NotificationsScreen";
+import NotificationCenterScreen from "./src/screens/NotificationCenterScreen";
 import TicketsScreen from "./src/screens/TicketsScreen";
 import ChangePasswordScreen from "./src/screens/ChangePasswordScreen";
 import SupportScreen from "./src/screens/SupportScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
 import PaymentsScreen from "./src/screens/PaymentsScreen";
+import PaymentHistoryScreen from "./src/screens/PaymentHistoryScreen";
 import React, { useEffect, useState, } from "react";
 import LoginScreen from "./src/screens/LoginScreen";
 import DashboardScreen from "./src/screens/DashboardScreenPremium";
 import SplashScreen from "./src/screens/SplashScreen";
+import UpdateScreen from "./src/screens/UpdateScreen";
 import { getCustomer, } from "./src/services/storageService";
 import BottomNav from "./src/components/BottomNav";
 import { ToastProvider, } from "./src/context/ToastContext";
+import PortalSelectorScreen from "./src/screens/PortalSelectorScreen";
 
 
 
@@ -21,7 +24,7 @@ export default function App() {
   const [customer, setCustomer] =
     useState<any>(null);
 
-const [adminMode] = useState(true);
+const [portal, setPortal] = useState<"select" | "admin" | "customer">("select");
 
 const [activeTab, setActiveTab] =
   useState("home");
@@ -29,6 +32,11 @@ const [activeTab, setActiveTab] =
 const [
   openTicketCount,
   setOpenTicketCount,
+] = useState(0);
+
+const [
+  notificationCount,
+  setNotificationCount,
 ] = useState(0);
 
 
@@ -47,23 +55,22 @@ useEffect(() => {
 
     await loadCustomer();
 
-    setTimeout(() => {
-      setShowSplash(false);
-    }, 2000);
-
   }
 
   initializeApp();
 
 }, []);
 
+
 useEffect(() => {
 
   if (customer) {
     loadOpenTickets();
+    loadUnreadNotifications();
   }
 
 }, [customer]);
+
 
 async function loadCustomer() {
 
@@ -124,6 +131,30 @@ async function loadOpenTickets() {
 
 }
 
+async function loadUnreadNotifications() {
+
+  if (!customer) {
+    setNotificationCount(0);
+    return;
+  }
+
+  const { count, error } = await supabase
+    .from("app_notifications")
+    .select("*", {
+      count: "exact",
+      head: true,
+    })
+    .eq("customer_id", customer.id)
+    .eq("is_read", false);
+
+  if (error) {
+    console.log(error);
+    return;
+  }
+
+  setNotificationCount(count || 0);
+}
+
 
 async function refreshCustomer() {
   await loadCustomer();
@@ -131,14 +162,31 @@ async function refreshCustomer() {
 
 
 if (showSplash) {
-  return <SplashScreen />;
+  return (
+    <SplashScreen
+      onFinished={() =>
+        setShowSplash(false)
+      }
+    />
+  );
 }
+
 
 if (loading) {
   return null;
 }
 
-if (adminMode) {
+if (portal === "select") {
+  return (
+    <PortalSelectorScreen
+      onSelectAdmin={() => setPortal("admin")}
+      onSelectCustomer={() => setPortal("customer")}
+    />
+  );
+}
+
+
+if (portal === "admin") {
   return (
     <ToastProvider>
       <AdminNavigator />
@@ -146,7 +194,9 @@ if (adminMode) {
   );
 }
 
-if (customer) {
+
+if (portal === "customer" && customer) {
+
 
 if (showChangePassword) {
   return (
@@ -166,7 +216,8 @@ return (
   customer={customer}
 onLogout={async () => {
 
-  setCustomer(null);
+setCustomer(null);
+setPortal("select");
 
   setActiveTab("home");
 
@@ -178,17 +229,29 @@ onLogout={async () => {
 
     )}
 
-    {activeTab === "payments" && (
-      <PaymentsScreen
-  customer={customer}
-  setActiveTab={setActiveTab}
-  refreshCustomer={refreshCustomer}
+{activeTab === "payments" && (
+  <PaymentsScreen
+    customer={customer}
+    setActiveTab={setActiveTab}
+    refreshCustomer={refreshCustomer}
+  />
+)}
+
+{activeTab === "payment-history" && (
+  <PaymentHistoryScreen
+    customer={customer}
+  />
+)}
+
+
+{activeTab === "notifications" && (
+<NotificationCenterScreen
+  refreshNotificationCount={
+    loadUnreadNotifications
+  }
 />
 )}
 
-{activeTab === "notifications" && (
-  <NotificationsScreen />
-)}
 
 {activeTab === "tickets" && (
   <TicketsScreen
@@ -200,6 +263,12 @@ onLogout={async () => {
 
 {activeTab === "support" && (
   <SupportScreen />
+)}
+
+{activeTab === "updates" && (
+  <UpdateScreen
+    setActiveTab={setActiveTab}
+  />
 )}
 
 
@@ -223,13 +292,12 @@ onLogout={async () => {
   />
 )}
 
-
 <BottomNav
   activeTab={activeTab}
   setActiveTab={setActiveTab}
   ticketCount={openTicketCount}
+  notificationCount={notificationCount}
 />
-
 
   </ToastProvider>
 

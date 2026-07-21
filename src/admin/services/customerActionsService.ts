@@ -22,7 +22,9 @@ export async function renewCustomer(
   return true;
 }
 
-export async function updateCustomer(customer: any) {
+export async function updateCustomer(
+  customer: Record<string, any>
+) {
   const { error } = await supabase
     .from("billing_customers")
     .update({
@@ -66,13 +68,16 @@ export async function getCustomerPaymentHistory(
 
   if (error) throw error;
 
-  return data || [];
+return data ?? [];
 }
 
 export async function callCustomer(
   mobile: string
 ) {
-  await Linking.openURL(`tel:${mobile}`);
+  if (!mobile) return;
+
+await Linking.openURL(`tel:${mobile}`);
+
 }
 
 export async function whatsappCustomer(
@@ -83,7 +88,10 @@ export async function whatsappCustomer(
     `Hello ${customerName}, this is AJCOMPUTERS Broadband Support.`
   );
 
-  await Linking.openURL(
-    `https://wa.me/91${mobile}?text=${message}`
-  );
+if (!mobile) return;
+
+await Linking.openURL(
+  `https://wa.me/91${mobile}?text=${message}`
+);
+
 }

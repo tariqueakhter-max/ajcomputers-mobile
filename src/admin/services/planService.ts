@@ -10,7 +10,8 @@ export async function getPlans() {
 
   if (error) throw error;
 
-  return data || [];
+return data ?? [];
+
 }
 
 export async function getPlan(id: string) {
@@ -25,7 +26,11 @@ export async function getPlan(id: string) {
   return data;
 }
 
-export async function createPlan(plan: any) {
+export async function createPlan(
+  plan: Record<string, any>
+)
+
+{
   const { error } = await supabase
     .from("plans")
     .insert(plan);
@@ -35,7 +40,11 @@ export async function createPlan(plan: any) {
   return true;
 }
 
-export async function updatePlan(plan: any) {
+export async function updatePlan(
+  plan: Record<string, any>
+)
+
+{
   const { error } = await supabase
     .from("plans")
     .update({

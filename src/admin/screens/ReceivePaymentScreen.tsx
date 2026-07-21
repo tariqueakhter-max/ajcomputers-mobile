@@ -1,5 +1,9 @@
 // src/admin/screens/ReceivePaymentScreen.tsx
 
+import { useToast } from "../../context/ToastContext";
+
+import LoadingOverlay from "../../ui/LoadingOverlay";
+
 import {
   receivePayment as savePayment,
 } from "../services/billing";
@@ -37,6 +41,8 @@ import {
 
 
 export default function ReceivePaymentScreen() {
+
+const { showToast } = useToast();
 
 const route = useRoute<any>();
 const navigation = useNavigation<any>();
@@ -82,14 +88,27 @@ if (saving) return;
 setSaving(true);
 
 if (!amount || Number(amount) <= 0) {
+showToast(
+  "Please enter a valid payment amount.",
+  "error"
+);
+
   setSaving(false);
   return;
 }
 
-if (customer && Number(amount) > Number(customer.total_due_amount)) {
+if (
+  customer &&
+  Number(amount) > Number(customer.total_due_amount)
+) {
+showToast(
+  "Payment cannot exceed the outstanding due.",
+  "error"
+);
   setSaving(false);
   return;
 }
+
 
   try {
 // Payment started
@@ -99,7 +118,7 @@ const payment = await savePayment(
   customer,
   Number(amount),
   method,
-  notes
+  notes.trim()
 );
 
 // Payment completed
@@ -143,23 +162,12 @@ setAmount(
 
 if (loading || !customer) {
   return (
-    <SafeAreaView style={styles.container}>
-      <Text
-  style={{
-    color: "#fff",
-    textAlign: "center",
-    marginTop: 50,
-    fontSize: 16,
-    fontWeight: "600",
-  }}
->
-  Loading payment details...
-</Text>
-
-
-    </SafeAreaView>
+    <LoadingOverlay
+      text="Loading Payment..."
+    />
   );
 }
+
 
   if (Number(customer.total_due_amount) <= 0) {
   return (

@@ -3,9 +3,7 @@ import {
   AccountHealthCard,
   ServiceStatusCard,
   BroadbandDetailsCard,
-  LogoutCard,
   AnnouncementModal,
-  RenewalDatesCard,
 } from "../dashboard";
 
 
@@ -47,11 +45,16 @@ import {
 
 
 export default function DashboardScreenPremium({
-
   customer,
-  onLogout,
   setActiveTab,
-}: any){
+}: {
+  customer: any;
+  setActiveTab: (tab: string) => void;
+})
+
+
+{
+
 
 const [
   announcement,
@@ -84,17 +87,17 @@ const [
   setShowDetails,
 ] = useState(false);
 
-const [lastUpdated, setLastUpdated] = useState(new Date());
 
 async function refreshDashboard() {
   setRefreshing(true);
 
+try {
   await loadLatestCustomer();
-
   await loadAnnouncement();
-
+} finally {
   setRefreshing(false);
-setLastUpdated(new Date());
+}
+
 }
 
 async function loadAnnouncement(){
@@ -139,7 +142,7 @@ useEffect(() => {
 
   Animated.timing(fadeAnim, {
     toValue: 1,
-    duration: 700,
+    duration: 450,
     easing: Easing.out(Easing.cubic),
     useNativeDriver: true,
   }).start();
@@ -172,12 +175,11 @@ const loadLatestCustomer = useCallback(async () => {
 
     if (data) {
   setCustomerData(data);
-  setLastUpdated(new Date());
 }
 
 
   } catch (err) {
-    console.log(err);
+console.error(err);
 
     setError(
       "Unable to refresh dashboard."
@@ -282,21 +284,6 @@ const planTitle =
       (c: string) => c.toUpperCase()
     ) + " Plan";
 
-const hour = new Date().getHours();
-
-const greeting =
-  hour < 12
-    ? "Good Morning"
-    : hour < 17
-    ? "Good Afternoon"
-    : "Good Evening";
-
-const customerName =
-  customerData.customer_name ??
-  customerData.name ??
-  "Customer";
-
-
 if (loading) {
   return (
     <View style={styles.loadingContainer}>
@@ -306,7 +293,7 @@ if (loading) {
       />
 
       <Text style={styles.loadingText}>
-        Loading Dashboard...
+        Loading your account...
       </Text>
     </View>
   );
@@ -316,7 +303,7 @@ if (error) {
   return (
     <View style={styles.loadingContainer}>
       <Text style={styles.errorTitle}>
-        Dashboard Unavailable
+        Unable to Load Dashboard
       </Text>
 
       <Text style={styles.errorText}>
@@ -325,7 +312,10 @@ if (error) {
 
       <TouchableOpacity
         style={styles.retryButton}
-        onPress={loadLatestCustomer}
+        onPress={async () => {
+  setLoading(true);
+  await loadLatestCustomer();
+}}
       >
         <Text style={styles.retryText}>
           Retry
@@ -351,8 +341,8 @@ if (error) {
       ],
     }}
   >
-    <ScrollView
-
+<ScrollView
+  keyboardShouldPersistTaps="handled"
   style={styles.container}
   refreshControl={
     <RefreshControl
@@ -367,7 +357,7 @@ if (error) {
   }
 contentContainerStyle={{
   paddingTop: 8,
-  paddingBottom: 40,
+  paddingBottom: 110,
 }}
 
       showsVerticalScrollIndicator={
@@ -429,15 +419,8 @@ contentContainerStyle={{
 </View>
 
 
-
-<View style={styles.sectionCompact}>
-  <LogoutCard
-    onLogout={onLogout}
-  />
-</View>
-
-        </ScrollView>
-  </Animated.View>
+</ScrollView>
+</Animated.View>
 );
 
 }
@@ -450,44 +433,7 @@ const styles = StyleSheet.create({
 container: {
   flex: 1,
   backgroundColor: "#071126",
-  paddingHorizontal: 14,
-},
-
-
-dashboardHeader: {
-  marginTop: 18,
-  marginBottom: 20,
-},
-
-greetingText: {
-  color: "#9CA3AF",
-  fontSize: 16,
-},
-
-customerName: {
-  color: "#FFFFFF",
-  fontSize: 28,
-  fontWeight: "700",
-  marginTop: 4,
-},
-
-lastUpdatedText: {
-  color: "#6B7280",
-  fontSize: 12,
-  marginTop: 6,
-},
-
-refreshRow: {
-  flexDirection: "row",
-  alignItems: "center",
-  marginTop: 12,
-},
-
-refreshText: {
-  color: "#D4AF37",
-  marginLeft: 8,
-  fontSize: 13,
-  fontWeight: "600",
+  paddingHorizontal: 18,
 },
 
 
@@ -532,7 +478,7 @@ retryText: {
 },
 
 sectionCompact: {
-  marginBottom: 12,
+  marginBottom: 6,
 },
 
   

@@ -1,7 +1,12 @@
 // Part 1/2
 // src/admin/screens/AnalyticsScreen.tsx
 
-import React, { useEffect, useState } from "react";
+import React, {
+  useEffect,
+  useState,
+  useRef,
+} from "react";
+
 import {
   SafeAreaView,
   ScrollView,
@@ -67,20 +72,24 @@ useEffect(() => {
   };
 }, []);
 
-let loadingAnalytics = false;
+const loadingAnalytics = useRef(false);
 
 async function loadAnalytics() {
 
-  if (loadingAnalytics) return;
+if (loadingAnalytics.current) return;
 
-  loadingAnalytics = true;
+loadingAnalytics.current = true;
+
     try {
       const data = await getAnalytics();
       setAnalytics(data);
     } catch (e) {
-      console.log(e);
+      console.error(e);
+
     } finally {
-      loadingAnalytics = false;
+      loadingAnalytics.current = false;
+
+
     }
   }
 
@@ -197,15 +206,22 @@ async function loadAnalytics() {
   );
 }
 
+type StatCardProps = {
+  title: string;
+  value: string | number;
+  color: string;
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+};
+
 function StatCard({
   title,
   value,
   color,
   icon,
-}: any) {
+}: StatCardProps) {
+  
+return (
 
-
-  return (
     <View
       style={[
         styles.card,
@@ -233,9 +249,6 @@ function StatCard({
     </View>
   );
 }
-
-// Part 2/2
-// Append below Part 1
 
 const styles = StyleSheet.create({
 

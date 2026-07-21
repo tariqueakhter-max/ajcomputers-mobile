@@ -1,8 +1,7 @@
 import LoadingOverlay from "../ui/LoadingOverlay";
 import Logger from "../services/logger";
-import { APP } from "../config/app";
 import React, { useEffect, useState, } from "react";
-import { View, StyleSheet, Alert, ScrollView, KeyboardAvoidingView, Platform, } from "react-native";
+import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { saveCustomer, } from "../services/storageService";
 import AnimatedLogo from "../auth/AnimatedLogo";
@@ -85,13 +84,13 @@ async function loadRememberedCustomer() {
       return;
     }
 
-    if (!password.trim()) {
-      Alert.alert(
-        "Password",
-        "Please enter your password."
-      );
-      return;
-    }
+if (!password.trim()) {
+  showToast(
+    "Please enter your password.",
+    "error"
+  );
+  return;
+}
 
     setLoading(true);
 

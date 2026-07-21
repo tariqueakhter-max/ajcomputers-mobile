@@ -2,6 +2,7 @@ import React, {
 createContext,
 useContext,
 useState,
+useRef,
 ReactNode,
 } from "react";
 
@@ -56,6 +57,9 @@ setType
 "success"
 );
 
+const timerRef =
+useRef<ReturnType<typeof setTimeout> | null>(null);
+
 function showToast(
 
 msg:string,
@@ -68,13 +72,15 @@ setMessage(msg);
 
 setType(toastType);
 
+if (timerRef.current) {
+  clearTimeout(timerRef.current);
+}
+
 setVisible(true);
 
-setTimeout(()=>{
-
-setVisible(false);
-
-},2500);
+timerRef.current = setTimeout(() => {
+  setVisible(false);
+}, 2500);
 
 }
 

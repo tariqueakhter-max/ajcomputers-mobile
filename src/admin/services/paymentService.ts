@@ -1,6 +1,8 @@
 // src/admin/services/paymentService.ts
 
 import { supabase } from "../../lib/supabase";
+import { sendNotificationToCustomer } from "./notificationService";
+
 
 export interface ReceivePaymentParams {
   customerId: string;
@@ -41,8 +43,8 @@ export async function receivePayment({
     throw new Error("Payment exceeds outstanding due.");
   }
 
-  const newDue = currentDue - amount;
-  const newPaid = currentPaid + amount;
+const newDue = Number((currentDue - amount).toFixed(2));
+const newPaid = Number((currentPaid + amount).toFixed(2));
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -72,12 +74,38 @@ export async function receivePayment({
       created_at: new Date().toISOString(),
     });
 
-  if (paymentError) throw paymentError;
+if (paymentError) throw paymentError;
 
-  return {
-    success: true,
-    previousDue: currentDue,
-    remainingDue: newDue,
-    totalPaid: newPaid,
-  };
+// Send payment notification (do not fail payment if notification fails)
+try {
+  await sendNotificationToCustomer(
+    customer.id,
+    "💰 Payment Received",
+    `Hello ${customer.customer_name},
+
+We have successfully received your payment.
+
+Amount: ₹${amount.toLocaleString()}
+Method: ${paymentMethod}
+Remaining Due: ₹${newDue.toLocaleString()}
+
+Thank you for choosing AJCOMPUTERS Broadband.`
+  );
+} catch (notificationError) {
+  console.error(
+    "Payment saved but notification failed:",
+    notificationError
+  );
+}
+
+return {
+  success: true,
+  customerId: customer.id,
+  customerName: customer.customer_name,
+  previousDue: currentDue,
+  remainingDue: newDue,
+  totalPaid: newPaid,
+};
+
+
 }

@@ -1,6 +1,11 @@
 import { supabase } from "../../lib/supabase";
 
-function toNumber(value: any, fallback = 0) {
+function toNumber(
+  value: unknown,
+  fallback = 0
+)
+
+{
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
 }
@@ -187,8 +192,6 @@ expiryDate.setDate(
   expiryDate.getDate() + validity - 1
 );
 
-expiryDate.setHours(0,0,0,0);
-
 expiryDate.setHours(0, 0, 0, 0);
 
 if (expiryDate.getTime() < today.getTime()) {
@@ -262,21 +265,29 @@ let totalRevenue = 0;
 let todayCollection = 0;
 let yesterdayCollection = 0;
 
-for (const payment of payments ?? []) {
+const startOfToday = new Date(today);
+startOfToday.setHours(0, 0, 0, 0);
+
+const endOfToday = new Date(today);
+endOfToday.setHours(23, 59, 59, 999);
+
+const startOfYesterday = new Date(yesterday);
+startOfYesterday.setHours(0, 0, 0, 0);
+
+const endOfYesterday = new Date(yesterday);
+endOfYesterday.setHours(23, 59, 59, 999);
+
+
+for (const payment of payments) {
 const amount = toNumber(
   payment.amount
 );
 
     totalRevenue += amount;
 
+if (!payment.payment_date) continue;
+
 const paymentTime = new Date(payment.payment_date);
-
-// Today
-const startOfToday = new Date(today);
-startOfToday.setHours(0, 0, 0, 0);
-
-const endOfToday = new Date(today);
-endOfToday.setHours(23, 59, 59, 999);
 
 if (
   paymentTime >= startOfToday &&
@@ -285,12 +296,6 @@ if (
   todayCollection += amount;
 }
 
-// Yesterday
-const startOfYesterday = new Date(yesterday);
-startOfYesterday.setHours(0, 0, 0, 0);
-
-const endOfYesterday = new Date(yesterday);
-endOfYesterday.setHours(23, 59, 59, 999);
 
 if (
   paymentTime >= startOfYesterday &&
@@ -354,16 +359,20 @@ const { data, error } =
 export async function getLatestPayments(limit = 5) {
   const { data, error } =
     await paymentsQuery()
-      .select(`
+     
+.select(`
         id,
         amount,
+        customer_id,
         payment_date,
         billing_customers (
+          id,
           customer_name,
           customer_id,
           mobile_number
         )
       `)
+
       .order("payment_date", { ascending: false })
       .limit(limit);
 

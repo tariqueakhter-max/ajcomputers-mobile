@@ -1,3 +1,5 @@
+import LoadingOverlay from "../../ui/LoadingOverlay";
+
 import React, {
   useEffect,
   useState,
@@ -135,22 +137,16 @@ function handleRenew() {
 }
 
 if (!customer) {
-
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.center}>
-        <Text style={styles.loading}>
-          Loading customer...
-        </Text>
-      </View>
-    </SafeAreaView>
+    <LoadingOverlay
+      text="Loading Customer..."
+    />
   );
-
 }
+
 
 async function confirmRenew() {
 
-  console.log("===== CONFIRM RENEW START =====");
 
   setConfirmVisible(false);
 
@@ -158,15 +154,11 @@ async function confirmRenew() {
 
     setSaving(true);
 
-    console.log("Calling renewCustomer...");
-
     await renewCustomer({
       customerId: customer!.id,
       customer,
       plan,
     });
-
-    console.log("renewCustomer SUCCESS");
 
     setToastType("success");
 
@@ -202,8 +194,6 @@ catch (e) {
 
 
 finally {
-
-    console.log("===== CONFIRM RENEW END =====");
 
     setSaving(false);
 
@@ -321,14 +311,19 @@ value={formatExpiryDate(customer.expiry_date)}
     value={`${plan?.validity_days || 0} Days`}
   />
 
-  <TouchableOpacity
-    style={styles.renewButton}
-    onPress={() =>
-      navigation.navigate("SelectPlan", {
-        customerId,
-      })
-    }
-  >
+<TouchableOpacity
+  style={[
+    styles.renewButton,
+    saving && { opacity: 0.6 },
+  ]}
+  disabled={saving}
+  onPress={() =>
+    navigation.navigate("SelectPlan", {
+      customerId,
+    })
+  }
+>
+
     <Text style={styles.renewButtonText}>
       Change Plan
     </Text>

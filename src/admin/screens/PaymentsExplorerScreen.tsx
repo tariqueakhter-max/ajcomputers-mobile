@@ -1,3 +1,5 @@
+import LoadingOverlay from "../../ui/LoadingOverlay";
+
 import {
   formatDisplayDate,
   formatDisplayTime,
@@ -19,7 +21,6 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
   TextInput,
@@ -49,6 +50,13 @@ const initialFilter =
 
 const [dateFilter, setDateFilter] =
   useState<"today" | "yesterday" | "all">(initialFilter);
+
+useEffect(() => {
+  if (route.params?.filter) {
+    setDateFilter(route.params.filter);
+  }
+}, [route.params?.filter]);
+
 
 const [selectedPayment, setSelectedPayment] =
   useState<any>(null);
@@ -142,7 +150,7 @@ filterPayments(
 
   } catch (e) {
 
-    console.log(e);
+console.error(e);
 
   } finally {
 
@@ -265,7 +273,11 @@ updateSummary(filtered);
 
   <TextInput
     value={search}
-    onChangeText={filterPayments}
+    onChangeText={(text) => {
+  setSearch(text);
+  filterPayments(text);
+}}
+
     placeholder="Search customer..."
     placeholderTextColor="#64748B"
     style={styles.searchInput}
@@ -373,13 +385,10 @@ updateSummary(filtered);
 {
   loading ? (
 
-    <ActivityIndicator
-      size="large"
-      color="#D4AF37"
-      style={{
-        marginTop: 40,
-      }}
-    />
+<LoadingOverlay
+  text="Loading Payments..."
+/>
+
 
 ) : (
 
@@ -446,9 +455,10 @@ updateSummary(filtered);
       "Unknown Customer"}
   </Text>
 
-  <Text style={styles.amount}>
-    ₹{item.amount}
-  </Text>
+<Text style={styles.amount}>
+  ₹{Number(item.amount).toLocaleString()}
+</Text>
+
 </View>
 
 <Text style={styles.customerId}>

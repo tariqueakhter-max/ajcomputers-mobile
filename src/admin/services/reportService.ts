@@ -12,7 +12,8 @@ export async function getTodayCollection() {
 
   if (error) throw error;
 
-  return data || [];
+return data ?? [];
+
 }
 
 export interface DashboardReport {

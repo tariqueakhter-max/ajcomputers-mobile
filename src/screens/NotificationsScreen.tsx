@@ -15,6 +15,10 @@ import {
 } from "../services/notificationService";
 
 import {
+  getCustomer,
+} from "../services/storageService";
+
+import {
   NotificationHeader,
   NotificationCard,
   NotificationFilter,
@@ -24,6 +28,8 @@ import {
 import { COLORS } from "../constants/colors";
 
 export default function NotificationsScreen() {
+
+  console.log("NotificationsScreen mounted");
 
   const [notifications, setNotifications] =
     useState<any[]>([]);
@@ -43,21 +49,55 @@ export default function NotificationsScreen() {
 
 async function loadNotifications() {
 
+  console.log("loadNotifications() called");
+
+
   try {
 
+const customer =
+      await getCustomer();
+
+console.log(
+  "Customer object:",
+  customer
+);
+
+
+if (!customer?.id) {
+  setNotifications([]);
+  return;
+}
+
+console.log(
+  "Loading notifications for:",
+  customer.id
+);
+
+
     const data =
-      await getNotifications();
+      await getNotifications(
+        customer.id
+      );
 
-    setNotifications(data);
+console.log(
+  "Notifications:",
+  data
+);
 
-  } catch (error) {
+setNotifications(data);
 
-    console.log(error);
+} catch (error: any) {
+
+  alert(
+    error?.message ??
+    JSON.stringify(error)
+  );
+
+}
 
 
 }
 
-  }
 
 async function refresh() {
 
@@ -93,24 +133,39 @@ async function refresh() {
 
     });
 
-  return (
-
+return (
 <ScrollView
+keyboardShouldPersistTaps="handled"
+showsVerticalScrollIndicator={false}
 style={styles.container}
 contentContainerStyle={{
-paddingBottom:120,
+paddingTop:12,
+paddingBottom:140,
 }}
+
 refreshControl={
 <RefreshControl
-refreshing={refreshing}
-onRefresh={refresh}
+  refreshing={refreshing}
+  onRefresh={refresh}
+  colors={["#D4AF37"]}
+  tintColor="#D4AF37"
+  progressBackgroundColor="#071126"
 />
+
 }
 >
 
 <NotificationHeader
-unread={unreadCount}
+  unread={unreadCount}
 />
+
+<NotificationCard
+  title="DEBUG"
+  message={`Notifications: ${notifications.length}`}
+  date="NOW"
+  read={false}
+/>
+
 
 <NotificationFilter
 selected={filter}
@@ -142,8 +197,6 @@ onPress={async () => {
 
 
   } catch (error) {
-
-    console.log(error);
 
   }
 

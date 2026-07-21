@@ -1,11 +1,10 @@
 import { supabase } from "../lib/supabase";
 
-export async function getNotifications() {
-
+export async function getNotifications(customerId: string) {
   const { data, error } = await supabase
-    .from("app_announcements")
+    .from("app_notifications")
     .select("*")
-    .eq("is_active", true)
+    .eq("customer_id", customerId)
     .order("created_at", {
       ascending: false,
     });
@@ -15,15 +14,11 @@ export async function getNotifications() {
   }
 
   return data || [];
-
 }
 
-export async function markAsRead(
-  id: string
-) {
-
+export async function markAsRead(id: string) {
   const { error } = await supabase
-    .from("app_announcements")
+    .from("app_notifications")
     .update({
       is_read: true,
     })
@@ -32,33 +27,4 @@ export async function markAsRead(
   if (error) {
     throw error;
   }
-
-}
-
-export async function createAnnouncement(
-  title: string,
-  message: string,
-  type = "announcement"
-) {
-
-  const { error } = await supabase
-    .from("app_announcements")
-    .insert({
-
-      title,
-
-      message,
-
-      type,
-
-      is_active: true,
-
-      is_read: false,
-
-    });
-
-  if (error) {
-    throw error;
-  }
-
 }

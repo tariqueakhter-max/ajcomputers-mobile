@@ -78,14 +78,14 @@ export function unsubscribeChannel(
 
   try {
 
-    supabase.removeChannel(channel);
+return supabase.removeChannel(channel);
 
   } catch (e) {
 
-    console.log(
-      "Realtime unsubscribe error",
-      e
-    );
+console.error(
+  "Realtime unsubscribe error",
+  e
+);
 
   }
 

@@ -49,7 +49,8 @@ const [stats, setStats] = useState({
 });
 
 
-  const loadDashboard = useCallback(async () => {
+  const loadDashboard = useCallback(async (mounted = true) => {
+
   try {
 
 const [data, payments] = await Promise.all([
@@ -57,24 +58,33 @@ const [data, payments] = await Promise.all([
   getLatestPayments(5),
 ]);
 
+if (!mounted) return;
+
 setLatestPayments(payments);
 
-      setStats(data);
+setStats(data);
+
     } catch (err) {
 
-  console.log(err);
+console.error("Dashboard load failed:", err);
 
 } finally {
 
-  setInitialLoading(false);
+  if (mounted) {
+    setInitialLoading(false);
+  }
 
 }
+
 
   }, []);
 
 
 useEffect(() => {
-  loadDashboard();
+  let mounted = true;
+
+loadDashboard(mounted);
+
 
 let refreshTimer: ReturnType<typeof setTimeout>;
 
@@ -85,7 +95,8 @@ const refresh = () => {
     try {
       await loadDashboard();
     } catch (e) {
-      console.log("Dashboard refresh failed", e);
+      console.error("Dashboard refresh failed:", e);
+
     }
   }, 300);
 };
@@ -100,14 +111,19 @@ const paymentChannel =
 const renewalChannel =
   subscribeRenewals(refresh);
 
-  return () => {
+return () => {
+
+mounted = false;
+
+clearTimeout(refreshTimer);
+
 unsubscribeChannel(customerChannel);
-
 unsubscribeChannel(paymentChannel);
-
 unsubscribeChannel(renewalChannel);
 
-  };
+
+};
+
 
 }, [loadDashboard]);
 
@@ -125,11 +141,21 @@ if (initialLoading) {
   );
 }
 
-  async function refresh() {
-    setRefreshing(true);
+async function refresh() {
+
+  setRefreshing(true);
+
+  try {
+
     await loadDashboard();
+
+  } finally {
+
     setRefreshing(false);
+
   }
+
+}
 
   return (
     <SafeAreaView style={styles.container}>
@@ -150,7 +176,10 @@ if (initialLoading) {
       <RefreshControl
         refreshing={refreshing}
         onRefresh={refresh}
-        tintColor="#3b82f6"
+        colors={["#D4AF37"]}
+tintColor="#D4AF37"
+progressBackgroundColor="#07101C"
+
       />
     }
   >
@@ -158,11 +187,11 @@ if (initialLoading) {
 <View style={styles.welcomeHeader}>
 
   <Text style={styles.welcomeText}>
-    Welcome back 👋
+    Welcome Back,
   </Text>
 
   <Text style={styles.companyText}>
-    AJCOMPUTERS Admin Dashboard
+    AJCOMPUTERS Network Operations Center
   </Text>
 
 </View>
@@ -475,15 +504,9 @@ subtitle="Yesterday"
     icon="lightning-bolt"
     color="#3B82F6"
   />
-<View
-style={{
-  flexDirection: "row",
-  flexWrap: "wrap",
-  justifyContent: "space-between",
-  rowGap: 8,
-  marginTop: 4,
-}}
->
+
+<View style={styles.quickActionsContainer}>
+
     <QuickActionCard
       title="Customers"
       icon="account-group"
@@ -514,12 +537,19 @@ style={{
   }
 />
 
-    <QuickActionCard
-      title="Announcements"
-      icon="bullhorn"
-      color="#8B5CF6"
-      onPress={() => navigation.navigate("Announcements")}
-    />
+<QuickActionCard
+  title="Notifications"
+  icon="bell-badge"
+  color="#DC2626"
+  onPress={() => navigation.navigate("NotificationCenter")}
+/>
+
+<QuickActionCard
+  title="Announcements"
+  icon="bullhorn"
+  color="#8B5CF6"
+  onPress={() => navigation.navigate("Announcements")}
+/>
 
 
 <QuickActionCard
@@ -561,19 +591,15 @@ navigation.navigate(
 
 {latestPayments.length === 0 ? (
 
-  <Text
-    style={{
-      color: "#94A3B8",
-      textAlign: "center",
-      paddingVertical: 20,
-    }}
-  >
+  <Text style={styles.emptyText}>
+
     No recent payments
   </Text>
 
 ) : (
 
-  latestPayments.map((payment) => (
+latestPayments.map((payment: any) => (
+
 
     <TouchableOpacity
       key={payment.id}
@@ -581,12 +607,14 @@ navigation.navigate(
       activeOpacity={0.8}
       onPress={() =>
         navigation.navigate("CustomerDetails", {
-          customerId: payment.customer_id,
+          customerId: payment.customer_id ?? "",
+
+
         })
       }
     >
 
-<View style={{ flex: 1 }}>
+<View style={styles.paymentContent}>
 
         <View style={styles.paymentIcon}>
           <MaterialCommunityIcons
@@ -596,19 +624,17 @@ navigation.navigate(
           />
         </View>
 
-        <View
-  style={{
-    flex: 1,
-    justifyContent: "center",
-  }}
->
+        <View style={styles.paymentTextContainer}>
+
 
   <Text
     style={styles.paymentName}
     numberOfLines={1}
     ellipsizeMode="tail"
   >
-    {payment.billing_customers?.customer_name}
+    {payment.billing_customers?.customer_name ??
+"Unknown Customer"}
+
   </Text>
 
   <Text style={styles.paymentTime}>
@@ -621,7 +647,8 @@ navigation.navigate(
       </View>
 
       <Text style={styles.paymentAmount}>
-        +₹{Number(payment.amount).toLocaleString()}
+        +₹{Number(payment.amount ?? 0).toLocaleString()}
+
       </Text>
 
     </TouchableOpacity>
@@ -664,7 +691,7 @@ container:{
 
 content:{
   paddingTop:16,
-  paddingBottom:40,
+  paddingBottom:120,
   rowGap:10,
 },
 
@@ -687,7 +714,7 @@ borderWidth:1,
 borderColor:"#22324A",
   paddingHorizontal:18,
   paddingVertical:16,
-  marginBottom:12,
+  marginBottom:10,
   borderLeftWidth:5,
   borderLeftColor:"#22C55E",
   shadowColor:"#000",
@@ -719,19 +746,19 @@ marginRight:14,
 
 paymentName:{
   color:"#FFFFFF",
-  fontSize:16,
+  fontSize:15,
   fontWeight:"800",
 },
 
 paymentTime:{
   color:"#CBD5E1",
-  fontSize:13,
+  fontSize:12,
   marginTop:5,
 },
 
 paymentAmount:{
   color:"#22C55E",
-  fontSize:22,
+  fontSize:20,
   fontWeight:"900",
   minWidth:100,
   textAlign:"right",
@@ -765,7 +792,30 @@ searchOverlay: {
   zIndex: 999,
   elevation: 999,
   backgroundColor: "rgba(7,16,28,0.75)",
-  paddingTop: 120,
+  paddingTop: 90,
+},
+
+quickActionsContainer: {
+  flexDirection: "row",
+  flexWrap: "wrap",
+  justifyContent: "space-between",
+  rowGap: 8,
+  marginTop: 4,
+},
+
+paymentContent: {
+  flex: 1,
+},
+
+paymentTextContainer: {
+  flex: 1,
+  justifyContent: "center",
+},
+
+emptyText: {
+  color: "#94A3B8",
+  textAlign: "center",
+  paddingVertical: 20,
 },
 
 

@@ -28,23 +28,26 @@ export default function SettingsScreen() {
 
   async function logout() {
 
-    await clearAdminSession();
+try {
+  await clearAdminSession();
 
-    showToast(
-      "Logged out successfully",
-      "success"
-    );
+  showToast(
+    "Logged out successfully",
+    "success"
+  );
 
-    navigation.reset({
-      index: 0,
-      routes: [
-        {
-          name: "Login",
-        },
-      ],
-    });
+  navigation.reset({
+    index: 0,
+    routes: [{ name: "Login" }],
+  });
+} catch {
+  showToast(
+    "Unable to logout",
+    "error"
+  );
+}
 
-  }
+}
 
 async function syncDatabase() {
 
@@ -211,15 +214,13 @@ Version 1.0.0 (Build 1)
 
 
 <SettingItem
-  title="Check Updates"
+  title="App Updates"
   icon="update"
   onPress={() =>
-    showToast(
-      "You're using the latest version.",
-      "success"
-    )
+    navigation.navigate("AppUpdates")
   }
 />
+
 
 <SettingItem
   title="About AJCOMPUTERS"
@@ -250,51 +251,57 @@ Version 1.0.0 (Build 1)
 
 }
 
+type SettingItemProps = {
+  title: string;
+  icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+  color?: string;
+  onPress: () => void;
+  last?: boolean;
+};
+
 function SettingItem({
   title,
   icon,
   color = "#2563EB",
   onPress,
   last = false,
-}: any)
+}: SettingItemProps) {
 
- {
+  return (
 
-return (
+    <TouchableOpacity
+      style={[
+        styles.item,
+        last && {
+          borderBottomWidth: 0,
+        },
+      ]}
+      onPress={onPress}
+    >
 
-<TouchableOpacity
-style={[
-  styles.item,
-  last && {
-    borderBottomWidth: 0,
-  },
-]}
-onPress={onPress}
->
+      <View style={styles.itemLeft}>
 
-<View style={styles.itemLeft}>
+        <MaterialCommunityIcons
+          name={icon}
+          size={22}
+          color={color}
+        />
 
-<MaterialCommunityIcons
-name={icon}
-size={22}
-color={color}
-/>
+        <Text style={styles.itemText}>
+          {title}
+        </Text>
 
-<Text style={styles.itemText}>
-{title}
-</Text>
+      </View>
 
-</View>
+      <MaterialCommunityIcons
+        name="chevron-right"
+        size={22}
+        color="#94A3B8"
+      />
 
-<MaterialCommunityIcons
-name="chevron-right"
-size={22}
-color="#94A3B8"
-/>
+    </TouchableOpacity>
 
-</TouchableOpacity>
-
-);
+  );
 
 }
 

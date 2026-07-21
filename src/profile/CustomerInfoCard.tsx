@@ -23,12 +23,13 @@ export default function CustomerInfoCard({
 <View style={styles.card}>
 
 <Text style={styles.heading}>
-👤 Customer Information
+Customer Information
 </Text>
+
 
 <View style={styles.item}>
 <Text style={styles.label}>
-📞 Mobile Number
+Mobile Number
 </Text>
 
 <Text style={styles.value}>
@@ -37,9 +38,11 @@ export default function CustomerInfoCard({
 </View>
 
 <View style={styles.item}>
+
 <Text style={styles.label}>
-🏠 Address
+Installation Address
 </Text>
+
 
 <Text style={styles.value}>
 {customer.address}
@@ -48,8 +51,9 @@ export default function CustomerInfoCard({
 
 <View style={styles.item}>
 <Text style={styles.label}>
-📡 ISP
+Service Provider
 </Text>
+
 
 <Text style={styles.value}>
 {customer.isp_name}
@@ -91,32 +95,44 @@ const styles = StyleSheet.create({
 card:{
 backgroundColor:"#0F1836",
 borderRadius:24,
-padding:20,
+padding:22,
 marginBottom:18,
+borderWidth:1,
+borderColor:"#1E2A52",
 },
+
 
 heading:{
 color:"#D4AF37",
-fontSize:18,
+fontSize:17,
 fontWeight:"800",
-marginBottom:18,
+marginBottom:20,
+letterSpacing:0.5,
 },
 
+
 item:{
-marginBottom:18,
+marginBottom:20,
+paddingBottom:16,
+borderBottomWidth:1,
+borderBottomColor:"#1E2A52",
 },
+
 
 label:{
 color:"#94A3B8",
 fontSize:12,
+fontWeight:"600",
 },
+
 
 value:{
 color:"#FFFFFF",
-fontSize:15,
+fontSize:16,
 fontWeight:"700",
-marginTop:6,
+marginTop:8,
 },
+
 
 row:{
 flexDirection:"row",
@@ -126,15 +142,20 @@ justifyContent:"space-between",
 dateCard:{
 width:"48%",
 backgroundColor:"#16213E",
-padding:16,
-borderRadius:16,
+paddingVertical:18,
+paddingHorizontal:16,
+borderRadius:18,
+borderWidth:1,
+borderColor:"#22325C",
 },
+
 
 date:{
 color:"#16C784",
-fontWeight:"800",
-fontSize:16,
+fontWeight:"900",
+fontSize:17,
 marginTop:8,
 },
+
 
 });

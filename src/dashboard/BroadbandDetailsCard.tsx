@@ -46,49 +46,67 @@ export default function BroadbandDetailsCard({
 
       {showDetails && (
 
-        <View style={styles.detailsCard}>
+<View style={styles.detailsCard}>
 
-          <DetailRow
-            title="Plan"
-            value={planTitle}
-          />
+  <View style={styles.section}>
+    <Text style={styles.sectionTitle}>PLAN INFORMATION</Text>
 
-          <DetailRow
-            title="Amount"
-            value={`₹${customerData.plan_amount}`}
-          />
+    <DetailRow
+      title="Plan"
+      value={planTitle}
+    />
 
-          <DetailRow
-            title="Validity"
-            value={`${customerData.plan_validity} Days`}
-          />
+    <DetailRow
+      title="Monthly Price"
+      value={`₹${customerData.plan_amount}`}
+    />
 
-          <DetailRow
-            title="Renewal Date"
-            value={formatDate(customerData.renewal_date)}
-          />
+    <DetailRow
+      title="Validity"
+      value={`${customerData.plan_validity} Days`}
+    />
+  </View>
 
-          <DetailRow
-            title="Expiry Date"
-            value={formatDate(expiryDate)}
-          />
+  <View style={styles.separator} />
 
-          <DetailRow
-            title="Customer ID"
-            value={customerData.customer_id}
-          />
+  <View style={styles.section}>
+    <Text style={styles.sectionTitle}>SERVICE DATES</Text>
 
-          <DetailRow
-            title="Mobile"
-            value={customerData.mobile_number}
-          />
+    <DetailRow
+      title="Renewal Date"
+      value={formatDate(customerData.renewal_date)}
+    />
 
-          <DetailRow
-            title="ISP"
-            value={customerData.isp_name}
-          />
+    <DetailRow
+      title="Expiry Date"
+      value={formatDate(expiryDate)}
+    />
+  </View>
 
-        </View>
+  <View style={styles.separator} />
+
+  <View style={styles.section}>
+    <Text style={styles.sectionTitle}>CUSTOMER</Text>
+
+    <DetailRow
+      title="Customer ID"
+      value={customerData.customer_id}
+    />
+
+    <DetailRow
+      title="Mobile"
+      value={customerData.mobile_number}
+    />
+
+    <DetailRow
+      title="ISP"
+      value={customerData.isp_name}
+    />
+  </View>
+
+</View>
+
+
 
       )}
 
@@ -99,7 +117,6 @@ export default function BroadbandDetailsCard({
 const styles = StyleSheet.create({
 
 detailsHeader:{
-marginTop:20,
 backgroundColor:"#0F1836",
 padding:18,
 borderRadius:20,
@@ -127,6 +144,26 @@ marginTop:12,
 backgroundColor:"#0F1836",
 padding:18,
 borderRadius:20,
+borderWidth:1,
+borderColor:"rgba(212,175,55,0.18)",
+},
+
+section: {
+  marginVertical: 4,
+},
+
+sectionTitle: {
+  color: "#D4AF37",
+  fontSize: 11,
+  fontWeight: "800",
+  letterSpacing: 1.2,
+  marginBottom: 12,
+},
+
+separator: {
+  height: 1,
+  backgroundColor: "rgba(255,255,255,0.08)",
+  marginVertical: 14,
 },
 
 });

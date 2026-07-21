@@ -95,8 +95,8 @@ if (debouncedSearch.length === 0) {
 const onRefresh = async () => {
   setRefreshing(true);
   await loadCustomers();
-  setRefreshing(false);
 };
+
 
 useEffect(() => {
   testSupabaseConnection();
@@ -412,24 +412,12 @@ const { status, color } = getCustomerStatus(
         style={styles.card}
       >
         
-<View
-  style={{
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 10,
-  }}
->
+<View style={styles.cardHeader}>
 
-          <View
-  style={{
-    flex: 1,
-    paddingRight: 10,
-  }}
->
+<View style={styles.customerInfo}>
 
+<View style={styles.customerText}>
 
-  <View style={{ flex: 1 }}>
 
               <Text numberOfLines={1} style={styles.name}>
                 {item.customer_name}
@@ -551,10 +539,12 @@ status === "Active"
 ]}
 
   onPress={() =>
-    Linking.openURL(
-      `tel:${item.mobile_number}`
-    )
-  }
+    item.mobile_number &&
+Linking.openURL(
+  `tel:${item.mobile_number}`
+)
+
+}
 >
   <MaterialCommunityIcons
     name="phone"
@@ -569,10 +559,12 @@ style={[
   { backgroundColor:"#22C55E" }
 ]}
   onPress={() =>
-    Linking.openURL(
-      `https://wa.me/91${item.mobile_number}`
-    )
-  }
+    item.mobile_number &&
+Linking.openURL(
+  `https://wa.me/91${item.mobile_number}`
+)
+
+}
 >
   <MaterialCommunityIcons
     name="whatsapp"
@@ -945,6 +937,21 @@ smallButton:{
   justifyContent:"center",
   alignItems:"center",
   elevation:5,
+},
+
+cardHeader: {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "center",
+  marginBottom: 10,
+},
+customerInfo: {
+  flex: 1,
+  paddingRight: 10,
+},
+
+customerText: {
+  flex: 1,
 },
 
 

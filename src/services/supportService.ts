@@ -2,14 +2,26 @@ import { supabase } from "../lib/supabase";
 
 export async function createTicket(data: any) {
 
-  const { error } =
-    await supabase
-      .from("support_tickets")
-      .insert(data);
+  const { data: result, error } =
+    await supabase.functions.invoke(
+      "create-support-ticket",
+      {
+        body: data,
+      }
+    );
 
   if (error) throw error;
 
+  if (!result?.success) {
+    throw new Error(
+      result?.message || "Failed to create ticket"
+    );
+  }
+
+  return result;
+
 }
+
 
 export async function getTickets(
   customerId: string

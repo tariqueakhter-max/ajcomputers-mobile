@@ -1,9 +1,7 @@
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-} from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 type Props = {
   customerData: any;
@@ -25,237 +23,256 @@ export default function HeroCard({
       ? "🌤 Good Afternoon"
       : "🌙 Good Evening";
 
-  return (
-    <View style={styles.hero}>
-      <Text style={styles.greeting}>{greeting}</Text>
+  const dueAmount = customerData.total_due_amount ?? 0;
 
-      <Text style={styles.welcome}>Welcome Back 👋</Text>
+return (
+  <LinearGradient
+    colors={["#071426", "#0E2E5C", "#174E93"]}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 1, y: 1 }}
+    style={styles.hero}
+  >
+    <View style={styles.header}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.greeting}>
+          {greeting}
+        </Text>
 
-      <Text
-        style={styles.customerName}
-        numberOfLines={1}
+        <Text
+          numberOfLines={1}
+          style={styles.customerName}
+        >
+          {customerData.customer_name}
+        </Text>
+
+        <Text style={styles.company}>
+          Premium Broadband
+        </Text>
+      </View>
+
+      <View
+        style={[
+          styles.statusBadge,
+          {
+            backgroundColor: active
+              ? "rgba(46,212,122,0.18)"
+              : "rgba(255,107,107,0.18)",
+          },
+        ]}
       >
-        {customerData.customer_name}
-      </Text>
-
-      <Text style={styles.company}>
-        Thank you for choosing AJCOMPUTERS
-      </Text>
-
-      <Text style={styles.customerId}>
-        Customer ID • {customerData.customer_id}
-      </Text>
-
-      <View style={styles.divider} />
-
-      <View style={styles.cardsRow}>
-        <View style={styles.card}>
-          <Text style={styles.cardIcon}>📶</Text>
-          <Text style={styles.cardTitle}>Connection</Text>
-          <Text
-            style={[
-              styles.cardValue,
-              {
-                color: active
-                  ? "#00D26A"
-                  : "#FF4D4F",
-              },
-            ]}
-          >
-            {active ? "Online" : "Offline"}
-          </Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.cardIcon}>🚀</Text>
-          <Text style={styles.cardTitle}>Speed</Text>
-          <Text style={styles.cardValue}>
-            {planSpeed}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.cardsRow}>
-        <View style={styles.card}>
-          <Text style={styles.cardIcon}>📅</Text>
-          <Text style={styles.cardTitle}>Validity</Text>
-          <Text style={styles.cardValue}>
-            {customerData.plan_validity} Days
-          </Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.cardIcon}>💰</Text>
-          <Text style={styles.cardTitle}>Outstanding</Text>
-          <Text style={styles.cardValue}>
-            ₹{customerData.total_due_amount ?? 0}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.bottomRow}>
-        <View style={styles.speedBadge}>
-          <Text style={styles.speedBadgeText}>
-            ⚡ {planSpeed}
-          </Text>
-        </View>
-
         <View
           style={[
-            styles.statusBadge,
+            styles.statusDot,
             {
               backgroundColor: active
-                ? "#00C76A"
-                : "#FF4D4F",
+                ? "#2ED47A"
+                : "#FF6B6B",
+            },
+          ]}
+        />
+
+        <Text
+          style={[
+            styles.statusText,
+            {
+              color: active
+                ? "#2ED47A"
+                : "#FF6B6B",
             },
           ]}
         >
-          <Text style={styles.statusText}>
-            {active ? "ACTIVE" : "EXPIRED"}
-          </Text>
-        </View>
+          {active ? "Connected" : "Suspended"}
+        </Text>
       </View>
     </View>
-  );
+
+<View style={styles.center}>
+  <View style={styles.planChip}>
+    <MaterialCommunityIcons
+      name="wifi"
+      size={16}
+      color="#FFD54A"
+    />
+
+    <Text style={styles.planChipText}>
+      Premium Fiber Plan
+    </Text>
+  </View>
+
+  <Text style={styles.customerId}>
+    Customer ID
+  </Text>
+
+  <Text style={styles.customerIdValue}>
+    {customerData.customer_id}
+  </Text>
+</View>
+
+
+    <View style={styles.footer}>
+      <View style={styles.infoChip}>
+        <MaterialCommunityIcons
+          name="rocket-launch"
+          size={16}
+          color="#FFD54A"
+        />
+
+        <Text style={styles.infoText}>
+          {planSpeed}
+        </Text>
+      </View>
+
+      <View style={styles.infoChip}>
+        <MaterialCommunityIcons
+          name="calendar-month"
+          size={16}
+          color="#FFD54A"
+        />
+
+        <Text style={styles.infoText}>
+          {customerData.plan_validity} Days
+        </Text>
+      </View>
+    </View>
+  </LinearGradient>
+);
+
+  
 }
 
+
 const styles = StyleSheet.create({
-hero: {
-  marginTop: 10,
-  borderRadius: 26,
-  padding: 18,
-  backgroundColor: "#0D1633",
-  borderWidth: 1.5,
-  borderColor: "rgba(212,175,55,0.35)",
-  shadowColor: "#D4AF37",
-  shadowOpacity: 0.25,
-  shadowRadius: 18,
-  shadowOffset: {
-    width: 0,
-    height: 10,
+  hero: {
+    marginTop: 10,
+    borderRadius: 28,
+    padding: 20,
+    minHeight: 175,
+    justifyContent: "space-between",
+    overflow: "hidden",
+
+    borderWidth: 1,
+    borderColor: "rgba(255,213,74,0.35)",
+
+    shadowColor: "#1E6BFF",
+    shadowOpacity: 0.35,
+    shadowRadius: 22,
+    shadowOffset: {
+      width: 0,
+      height: 10,
+    },
+
+    elevation: 12,
   },
-  elevation: 10,
-},
+
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
 
   greeting: {
-    color: "#9FAFE8",
+    color: "rgba(255,255,255,0.75)",
     fontSize: 13,
     fontWeight: "600",
   },
 
-  welcome: {
-    marginTop: 8,
-    color: "#D4AF37",
-    fontSize: 13,
-    fontWeight: "700",
-    letterSpacing: 1,
-    textTransform: "uppercase",
+  customerName: {
+    marginTop: 4,
+    color: "#FFFFFF",
+    fontSize: 20,
+    fontWeight: "900",
+    maxWidth: 220,
   },
 
-customerName: {
-  marginTop: 8,
+  company: {
+    marginTop: 4,
+    color: "#FFD54A",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  statusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 18,
+  },
+
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 6,
+  },
+
+  statusText: {
+    fontSize: 11,
+    fontWeight: "800",
+  },
+
+  center: {
+    alignItems: "center",
+  },
+
+planChip: {
+  alignSelf: "center",
+  flexDirection: "row",
+  alignItems: "center",
+  backgroundColor: "rgba(255,213,74,0.12)",
+  borderRadius: 18,
+  paddingHorizontal: 12,
+  paddingVertical: 6,
+},
+
+planChipText: {
+  marginLeft: 6,
+  color: "#FFD54A",
+  fontSize: 12,
+  fontWeight: "700",
+},
+
+customerId: {
+  marginTop: 14,
+  color: "rgba(255,255,255,0.60)",
+  fontSize: 11,
+  letterSpacing: 1,
+  textTransform: "uppercase",
+},
+
+customerIdValue: {
+  marginTop: 4,
   color: "#FFFFFF",
-  fontSize: 20,
+  fontSize: 18,
   fontWeight: "800",
 },
 
-company: {
-  marginTop: 4,
-  color: "#D4AF37",
-  fontSize: 13,
-},
 
+  footer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
 
-customerId: {
-  marginTop: 4,
-  color: "#A8B5E5",
-  fontSize: 12,
-},
+  infoChip: {
+    flexDirection: "row",
+    alignItems: "center",
 
-divider: {
-  height: 1,
-  backgroundColor: "rgba(212,175,55,0.20)",
-  marginVertical: 14,
-},
+    backgroundColor: "rgba(255,255,255,0.10)",
 
+    paddingHorizontal: 12,
+    paddingVertical: 8,
 
-cardsRow: {
-  flexDirection: "row",
-  justifyContent: "space-between",
-  marginBottom: 10,
-},
+    borderRadius: 18,
 
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+  },
 
-card: {
-  width: "48%",
-  backgroundColor: "rgba(255,255,255,0.06)",
-  borderRadius: 16,
-  paddingVertical: 12,
-  paddingHorizontal: 10,
-  borderWidth: 1,
-  borderColor: "rgba(212,175,55,0.18)",
-  alignItems: "center",
-},
-
-
-cardIcon: {
-  fontSize: 18,
-  marginBottom: 5,
-},
-
-
-cardTitle: {
-  color: "#AAB6E8",
-  fontSize: 11,
-  marginBottom: 4,
-},
-
-cardValue: {
-  color: "#FFFFFF",
-  fontSize: 13,
-  fontWeight: "700",
-  textAlign: "center",
-},
-
-
-bottomRow: {
-  marginTop: 6,
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "center",
-},
-
-
-speedBadge: {
-  backgroundColor: "rgba(212,175,55,0.16)",
-  borderWidth: 1,
-  borderColor: "rgba(212,175,55,0.25)",
-  paddingHorizontal: 12,
-  paddingVertical: 6,
-  borderRadius: 30,
-},
-
-speedBadgeText: {
-  color: "#D4AF37",
-  fontSize: 11,
-  fontWeight: "700",
-},
-
-
-statusBadge: {
-  paddingHorizontal: 14,
-  paddingVertical: 6,
-  borderRadius: 30,
-  minWidth: 82,
-},
-
-
-statusText: {
-  color: "#FFFFFF",
-  textAlign: "center",
-  fontWeight: "700",
-  fontSize: 10,
-  letterSpacing: 0.8,
-},
-
+  infoText: {
+    marginLeft: 8,
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
 });
+

@@ -9,9 +9,13 @@ import {
 
 type Props = {
   visible: boolean;
-  announcement: any;
+  announcement: {
+    title?: string;
+    message?: string;
+  } | null;
   onClose: () => void;
 };
+
 
 export default function AnnouncementModal({
   visible,

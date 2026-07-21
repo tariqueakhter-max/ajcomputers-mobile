@@ -116,19 +116,23 @@ loadPayments();
  return (
 
 <ScrollView
-style={styles.container}
-refreshControl={
-<RefreshControl
-refreshing={refreshing}
-onRefresh={refresh}
-/>
-}
-contentContainerStyle={{
-paddingBottom:120,
-}}
+  style={styles.container}
+  refreshControl={
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={refresh}
+      colors={["#D4AF37"]}
+      tintColor="#D4AF37"
+      progressBackgroundColor="#071126"
+    />
+  }
+  contentContainerStyle={{
+    paddingTop: 12,
+    paddingBottom: 140,
+  }}
 >
+  <ProfileHeader
 
-<ProfileHeader
 customer={customerData}
 active={
 new Date(
@@ -162,10 +166,11 @@ sum+Number(p.amount||0),
 }
 paymentCount={payments.length}
 memberSince={
-new Date(
-customerData.created_at
-).getFullYear().toString()
+customerData.installation_date
+? formatDate(customerData.installation_date)
+: "Not Available"
 }
+
 />
 
 <CustomerInfoCard
@@ -184,7 +189,11 @@ customerData.plan_validity
   onChangePassword={onChangePassword}
   onSupport={onSupport}
   onLogout={onLogout}
+  onCheckUpdates={() =>
+    setActiveTab("updates")
+  }
 />
+
 
 </ScrollView>
 

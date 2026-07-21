@@ -15,10 +15,11 @@ export async function getCustomers() {
   status
 `)
 
-.order("customer_name")
+.order("customer_name", { ascending: true })
+.order("customer_id", { ascending: true })
 .limit(50);
 
   if (error) throw error;
 
-  return data || [];
+  return data ?? [];
 }

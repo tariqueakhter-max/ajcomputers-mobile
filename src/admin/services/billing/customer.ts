@@ -9,7 +9,12 @@ function todayIso() {
   return nowIso().split("T")[0];
 }
 
-function toNumber(value: any, fallback = 0) {
+function toNumber(
+  value: unknown,
+  fallback = 0
+)
+
+{
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
 }
@@ -68,12 +73,9 @@ export async function getCustomers() {
     });
 
   if (error) {
-    console.log("SUPABASE ERROR:", error);
+    console.error("SUPABASE ERROR:", error);
     throw error;
   }
-
-  console.log("RAW SUPABASE DATA:", data);
-  console.log("CUSTOMER COUNT:", data?.length);
 
   return (data || []).map(mapCustomer);
 }
@@ -307,3 +309,68 @@ updated_at:
   return mapCustomer(data);
 
 }
+
+export async function adjustCustomerDueAmount(
+  id: string,
+  amount: number,
+  mode: "add" | "reduce" | "set"
+) {
+
+  const customer =
+    await getCustomerById(id);
+
+  if (!customer) {
+    throw new Error("Customer not found");
+  }
+
+  const current =
+    Number(customer.total_due_amount ?? 0);
+
+  let newDue = current;
+
+  switch (mode) {
+
+    case "add":
+      newDue = Number(
+  (current + Number(amount)).toFixed(2)
+);
+
+      break;
+
+    case "reduce":
+      newDue = Number(
+  Math.max(
+    current - Number(amount),
+    0
+  ).toFixed(2)
+);
+
+
+      break;
+
+    case "set":
+      newDue = Number(
+  Number(amount).toFixed(2)
+);
+
+      break;
+
+  }
+
+  const { data, error } =
+    await customerQuery()
+      .update({
+        total_due_amount: newDue,
+        updated_at: nowIso(),
+      })
+      .eq("id", customer.id)
+      .select()
+      .single();
+
+  if (error) throw error;
+
+  return mapCustomer(data);
+
+}
+
+

@@ -5,7 +5,6 @@ import {
   StyleSheet,
 } from "react-native";
 
-import { AnimatedCircularProgress } from "react-native-circular-progress";
 
 import ActionButton from "../components/ActionButton";
 
@@ -27,156 +26,164 @@ export default function AccountHealthCard({
   setActiveTab,
 }: Props) {
 
-  return (
-
-<View
-  style={[
-    styles.accountCard,
-    {
-      borderColor: accountColor,
-    },
-  ]}
->
-  
-<View style={styles.topSection}>
-
-  <AnimatedCircularProgress
-    size={82}
-    width={7}
-    fill={paymentHealth}
-    tintColor={accountColor}
-    backgroundColor="#22304D"
-    rotation={0}
-    lineCap="round"
+return (
+  <View
+    style={[
+      styles.accountCard,
+      {
+        borderColor: accountColor,
+      },
+    ]}
   >
-    {() => (
-      <Text
+    <View style={styles.headerRow}>
+      <Text style={styles.heading}>
+        Account Summary
+      </Text>
+
+      <View
         style={[
-          styles.percent,
+          styles.statusBadge,
           {
-            color: accountColor,
+            backgroundColor: accountColor + "20",
           },
         ]}
       >
-        {paymentHealth}%
-      </Text>
-    )}
-  </AnimatedCircularProgress>
+        <View
+          style={[
+            styles.statusDot,
+            {
+              backgroundColor: accountColor,
+            },
+          ]}
+        />
 
-  <View style={styles.rightContent}>
-
-    <Text
-      style={[
-        styles.accountTitle,
-        {
-          color: accountColor,
-        },
-      ]}
-    >
-      {accountStatus}
-    </Text>
+        <Text
+          style={[
+            styles.accountTitle,
+            {
+              color: accountColor,
+            },
+          ]}
+        >
+          {accountStatus}
+        </Text>
+      </View>
+    </View>
 
     <Text style={styles.accountMessage}>
       {accountMessage}
     </Text>
 
+    <Text style={styles.dueLabel}>
+      Outstanding Balance
+    </Text>
+
+    <Text style={styles.dueAmount}>
+      ₹{dueAmount.toLocaleString("en-IN")}
+    </Text>
+
+    {dueAmount > 0 ? (
+      <View style={styles.buttonContainer}>
+        <ActionButton
+          title="Pay Now"
+          onPress={() => setActiveTab("payments")}
+        />
+      </View>
+    ) : (
+      <View style={styles.successBox}>
+        <Text style={styles.successText}>
+          Your account is up to date
+        </Text>
+      </View>
+    )}
   </View>
-
-</View>
-
-
-<Text style={styles.dueLabel}>
-  Outstanding Due
-</Text>
-
-<Text style={styles.dueAmount}>
-  ₹{dueAmount.toLocaleString("en-IN")}
-</Text>
-
-{dueAmount > 0 && (
-
-<View style={styles.buttonContainer}>
-
-<ActionButton
-  title="Pay Now"
-  onPress={() =>
-    setActiveTab("payments")
-  }
-/>
-
-</View>
-
-)}
-
-</View>
-
-  );
-
+);
 }
 
 const styles = StyleSheet.create({
 
-accountCard:{
-  marginTop:12,
-  backgroundColor:"#0F1836",
-  borderRadius:24,
-  padding:18,
-  borderWidth:2,
-},
+  accountCard: {
+    backgroundColor: "#0F1836",
+    borderRadius: 22,
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    borderWidth: 1.5,
+  },
 
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
 
-circleContainer:{
-  marginRight:18,
-},
+  heading: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "800",
+  },
 
+  statusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
 
-percent:{
-  fontSize:22,
-  fontWeight:"900",
-},
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 6,
+  },
 
+  accountTitle: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
 
-accountTitle:{
-  fontSize:18,
-  fontWeight:"800",
-},
+  accountMessage: {
+    color: "#B9C5ED",
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 14,
+  },
 
+  dueLabel: {
+    color: "#8FA2D8",
+    textAlign: "center",
+    marginTop: 22,
+    fontSize: 13,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+  },
 
-accountMessage:{
-  color:"#9AA8D8",
-  marginTop:4,
-  fontSize:13,
-},
+  dueAmount: {
+    color: "#D4AF37",
+    fontSize: 34,
+    fontWeight: "900",
+    textAlign: "center",
+    marginTop: 8,
+  },
 
+  buttonContainer: {
+    marginTop: 20,
+  },
 
-dueLabel:{
-color:"#9AA8D8",
-textAlign:"center",
-marginTop:18,
-fontSize:13,
-},
+  successBox: {
+    marginTop: 20,
+    backgroundColor: "rgba(22,199,132,0.12)",
+    borderRadius: 16,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
 
-dueAmount:{
-  color:"#D4AF37",
-  fontSize:30,
-  fontWeight:"900",
-  textAlign:"center",
-  marginTop:4,
-},
-
-
-buttonContainer:{
-  marginTop:16,
-},
-
-topSection:{
-  flexDirection:"row",
-  alignItems:"center",
-},
-
-rightContent:{
-  flex:1,
-},
-
+  successText: {
+    color: "#16C784",
+    fontSize: 14,
+    fontWeight: "700",
+  },
 
 });
+

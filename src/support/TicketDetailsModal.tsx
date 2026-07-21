@@ -115,7 +115,7 @@ Engineer Remarks
 </Text>
 
 <Text style={styles.value}>
-{ticket.admin_remark ||
+{ticket.admin_notes ||
 "No remarks yet."}
 </Text>
 

@@ -7,12 +7,16 @@ type Props = {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   ticketCount?: number;
+  notificationCount?: number;
 };
+
 
 export default function BottomNav({
   activeTab,
   setActiveTab,
   ticketCount = 0,
+notificationCount = 0,
+
 }: Props)
 
 {
@@ -36,12 +40,22 @@ onPress={()=>setActiveTab("payments")}
 />
 
 <Tab
+icon="notifications"
+label="Alerts"
+active={activeTab==="notifications"}
+badge={notificationCount}
+onPress={()=>setActiveTab("notifications")}
+/>
+
+
+<Tab
 icon="chatbubble-ellipses"
 label="Tickets"
 active={activeTab==="tickets"}
 badge={ticketCount}
 onPress={()=>setActiveTab("tickets")}
 />
+
 
 <Tab
 icon="person"
@@ -67,7 +81,11 @@ function Tab({
 return(
 
 <TouchableOpacity
-style={styles.tab}
+style={[
+  styles.tab,
+  active && styles.activeTab,
+]}
+
 onPress={onPress}
 activeOpacity={0.8}
 >
@@ -76,7 +94,7 @@ activeOpacity={0.8}
 
 <Ionicons
 name={icon}
-size={24}
+size={22}
 color={
 active
 ? "#D4AF37"
@@ -119,17 +137,17 @@ const styles=StyleSheet.create({
 
 container:{
 position:"absolute",
-left:15,
-right:15,
-bottom:18,
+left:16,
+right:16,
+bottom:14,
 
 flexDirection:"row",
 
 backgroundColor:COLORS.surface,
 
-borderRadius:30,
+borderRadius:24,
 
-paddingVertical:14,
+paddingVertical:10,
 
 borderWidth:1,
 
@@ -137,9 +155,9 @@ borderColor:"rgba(212,175,55,.18)",
 
 shadowColor:"#000",
 
-shadowOpacity:.30,
+shadowOpacity:.22,
 
-shadowRadius:12,
+shadowRadius:20,
 
 shadowOffset:{
 width:0,
@@ -154,9 +172,16 @@ flex:1,
 alignItems:"center",
 },
 
+activeTab:{
+  backgroundColor:"rgba(212,175,55,0.12)",
+  borderRadius:18,
+  paddingVertical:8,
+},
+
+
 label:{
-marginTop:4,
-fontSize:12,
+marginTop:2,
+fontSize:11,
 color:COLORS.gray,
 },
 

@@ -23,8 +23,9 @@ export default function LifetimeCard({
 <View style={styles.card}>
 
 <Text style={styles.heading}>
-💰 Account Statistics
+Account Statistics
 </Text>
+
 
 <View style={styles.statBox}>
 
@@ -77,35 +78,44 @@ const styles = StyleSheet.create({
 card:{
 backgroundColor:"#0F1836",
 borderRadius:24,
-padding:20,
+padding:22,
 marginBottom:18,
+borderWidth:1,
+borderColor:"#1E2A52",
 },
 
 heading:{
 color:"#D4AF37",
-fontSize:18,
+fontSize:17,
 fontWeight:"800",
-marginBottom:18,
+marginBottom:20,
+letterSpacing:0.5,
 },
+
 
 statBox:{
 backgroundColor:"#16213E",
 borderRadius:18,
-padding:20,
-marginBottom:16,
+paddingVertical:22,
+paddingHorizontal:20,
+marginBottom:18,
+borderWidth:1,
+borderColor:"#22325C",
 },
 
 label:{
 color:"#94A3B8",
 fontSize:13,
+fontWeight:"600",
 },
 
 amount:{
 color:"#16C784",
-fontSize:34,
+fontSize:36,
 fontWeight:"900",
 marginTop:10,
 },
+
 
 row:{
 flexDirection:"row",
@@ -115,20 +125,27 @@ justifyContent:"space-between",
 smallCard:{
 width:"48%",
 backgroundColor:"#16213E",
-borderRadius:16,
-padding:16,
+borderRadius:18,
+paddingVertical:18,
+paddingHorizontal:16,
+borderWidth:1,
+borderColor:"#22325C",
 },
+
 
 smallLabel:{
 color:"#94A3B8",
 fontSize:12,
+fontWeight:"600",
 },
+
 
 smallValue:{
 color:"#FFFFFF",
 fontWeight:"800",
-fontSize:18,
+fontSize:20,
 marginTop:8,
 },
+
 
 });

@@ -33,20 +33,20 @@ const styles = StyleSheet.create({
   },
 
   logo: {
-    width: 140,
-    height: 140,
+    width: 165,
+    height: 165,
   },
 
   brand: {
-    marginTop: 20,
-    fontSize: 34,
+    marginTop: 14,
+    fontSize: 30,
     fontWeight: "900",
     color: "#D4AF37",
-    letterSpacing: 1,
+    letterSpacing: 2,
   },
 
   subtitle: {
-    marginTop: 8,
+    marginTop: 6,
     fontSize: 15,
     color: "#94A3B8",
   },

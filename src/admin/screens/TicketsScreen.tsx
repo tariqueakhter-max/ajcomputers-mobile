@@ -1,3 +1,7 @@
+import {
+  formatDisplayDate,
+} from "../../services/dateService";
+
 import React, { useEffect, useState } from "react";
 import {
   SafeAreaView,
@@ -23,6 +27,11 @@ import {
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 
+import {
+  subscribeTickets,
+  unsubscribeChannel,
+} from "../services/realtimeService";
+
 export default function TicketsScreen() {
   const navigation = useNavigation<any>();
   const [tickets, setTickets] = useState<any[]>([]);
@@ -30,16 +39,25 @@ export default function TicketsScreen() {
   const [refreshing, setRefreshing] = useState(false);
 const { showToast } = useToast();
 
-  useEffect(() => {
+useEffect(() => {
+  loadTickets();
+
+  const channel = subscribeTickets(() => {
     loadTickets();
-  }, []);
+  });
+
+  return () => {
+    unsubscribeChannel(channel);
+  };
+}, []);
+
 
   async function loadTickets() {
     try {
       const data = await getTickets();
       setTickets(data);
     } catch (err) {
-      console.log(err);
+console.error(err);
     }
   }
 
@@ -121,12 +139,10 @@ async function markResolved(
         data={
   tickets.filter(ticket => {
 
-    const text =
-      (
-        ticket.customer_name +
-        " " +
-        ticket.subject
-      ).toLowerCase();
+const text =
+  `${ticket.customer_name ?? ""} ${ticket.subject ?? ""}`
+    .toLowerCase();
+
 
     return text.includes(
       search.toLowerCase()
@@ -186,7 +202,8 @@ async function markResolved(
 
             <View style={styles.footer}>
               <Text style={styles.date}>
-                {item.created_at?.substring(0, 10)}
+                {formatDisplayDate(item.created_at)}
+
               </Text>
 
 <View style={styles.actions}>
@@ -230,17 +247,22 @@ async function markResolved(
     </Text>
   </TouchableOpacity>
 
-  <TouchableOpacity
+<TouchableOpacity
+  disabled={item.status === "Resolved"}
   style={[
     styles.smallButton,
     {
-      backgroundColor:"#16A34A",
+      backgroundColor:
+        item.status === "Resolved"
+          ? "#64748B"
+          : "#16A34A",
     },
   ]}
   onPress={() =>
     markResolved(item.id)
   }
 >
+
 
 
     <Text style={styles.smallButtonText}>

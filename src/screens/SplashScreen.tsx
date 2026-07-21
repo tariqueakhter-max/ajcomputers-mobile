@@ -1,4 +1,8 @@
-import React from "react";
+import React, {
+  useEffect,
+  useState,
+} from "react";
+
 import {
   View,
   Text,
@@ -6,8 +10,79 @@ import {
   ActivityIndicator,
 } from "react-native";
 
-export default function SplashScreen() {
-  return (
+import UpdateDialog from "../components/UpdateDialog";
+
+import {
+  checkForUpdates,
+} from "../services/updateService";
+
+
+type Props = {
+  onFinished?: () => void;
+};
+
+export default function SplashScreen({
+  onFinished,
+}: Props) {
+
+
+  const [update,setUpdate]=
+    useState<any>(null);
+
+  const [visible,setVisible]=
+    useState(false);
+
+useEffect(() => {
+
+  check();
+
+}, []);
+
+
+async function check(){
+
+  try{
+
+    const result =
+      await checkForUpdates(
+        "customer"
+      );
+
+if (result.hasUpdate) {
+
+  setUpdate(result);
+
+  setVisible(true);
+
+} else {
+
+  setTimeout(() => {
+
+    onFinished?.();
+
+  }, 2000);
+
+}
+
+
+} catch (e) {
+
+  console.log(e);
+
+  setTimeout(() => {
+
+    onFinished?.();
+
+  }, 1000);
+
+}
+
+
+}
+
+
+return (
+  <>
     <View style={styles.container}>
       <View style={styles.logoContainer}>
         <Text style={styles.logo}>
@@ -25,10 +100,30 @@ export default function SplashScreen() {
       />
 
       <Text style={styles.loading}>
-        Loading...
+        Starting your broadband experience...
       </Text>
     </View>
-  );
+
+    <UpdateDialog
+      visible={visible}
+      currentVersion={update?.currentVersion ?? ""}
+      latestVersion={update?.latestVersion ?? ""}
+      changelog={update?.changelog ?? ""}
+      apkUrl={update?.apkUrl ?? ""}
+      forceUpdate={update?.forceUpdate ?? false}
+      onClose={() => {
+
+  setVisible(false);
+
+  onFinished?.();
+
+}}
+
+    />
+  </>
+);
+
+
 }
 
 const styles = StyleSheet.create({
@@ -41,12 +136,12 @@ const styles = StyleSheet.create({
 
   logoContainer: {
     alignItems: "center",
-    marginBottom: 50,
+    marginBottom: 60,
   },
 
   logo: {
     color: "#D4AF37",
-    fontSize: 34,
+    fontSize: 38,
     fontWeight: "900",
     letterSpacing: 2,
   },
