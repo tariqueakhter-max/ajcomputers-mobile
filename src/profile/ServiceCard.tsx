@@ -6,6 +6,8 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props = {
   planName: string;
   speed: string;
@@ -70,7 +72,7 @@ Monthly
 </Text>
 
 <Text style={styles.price}>
-₹{planAmount}
+{formatCurrency(planAmount)}
 </Text>
 </View>
 

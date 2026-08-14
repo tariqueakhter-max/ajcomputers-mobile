@@ -7,6 +7,8 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props = {
   visible: boolean;
   amount: number;
@@ -39,7 +41,7 @@ export default function PaymentSuccessModal({
           </Text>
 
           <Text style={styles.amount}>
-            ₹{amount.toLocaleString("en-IN")}
+            {formatCurrency(amount)}
           </Text>
 
           <Text style={styles.label}>

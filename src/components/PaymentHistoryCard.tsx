@@ -6,9 +6,14 @@ import {
   StyleSheet,
 } from "react-native";
 
-import { formatDate } from "../services/dateService";
+import {
+  formatDate,
+  formatTime,
+} from "../services/dateService";
 import { COLORS } from "../theme";
 import { Payment } from "../types/Payment";
+
+import { formatCurrency } from "../utils/currency";
 
 type Props = {
   payment: Payment & {
@@ -40,7 +45,7 @@ export default function PaymentHistoryCard({
           </Text>
 
           <Text style={styles.amount}>
-            ₹{payment.amount}
+            {formatCurrency(payment.amount)}
           </Text>
 
         </View>
@@ -60,9 +65,7 @@ export default function PaymentHistoryCard({
       </Text>
 
       <Text style={styles.time}>
-        🕒 {new Date(
-          payment.created_at
-        ).toLocaleTimeString("en-IN")}
+        🕒 {formatTime(payment.created_at)}
       </Text>
 
       <View style={styles.divider} />

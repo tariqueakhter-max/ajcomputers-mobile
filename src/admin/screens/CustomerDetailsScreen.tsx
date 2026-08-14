@@ -39,6 +39,8 @@ import {
   unsubscribeChannel,
 } from "../services/realtimeService";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function CustomerDetailsScreen() {
 
   const navigation = useNavigation<any>();
@@ -267,7 +269,7 @@ const status =
   <InfoTile
     icon="cash"
     title="Outstanding Due"
-    value={`₹${Number(customer.total_due_amount).toLocaleString()}`}
+    value={formatCurrency(customer.total_due_amount)}
     valueColor={
       Number(customer.total_due_amount) > 0
         ? "#EF4444"
@@ -505,7 +507,7 @@ navigation.navigate(
           <View>
 
             <Text style={styles.paymentAmount}>
-              ₹{Number(payment.amount).toLocaleString()}
+              {formatCurrency(payment.amount)}
             </Text>
 
             <Text style={styles.paymentDate}>

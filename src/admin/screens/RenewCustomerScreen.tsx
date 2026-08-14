@@ -32,6 +32,8 @@ import type {
   BillingCustomer,
 } from "../services/billing";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function RenewCustomerScreen() {
 
   const navigation =
@@ -241,7 +243,7 @@ Customer Summary
 
       <DetailRow
         label="Outstanding Due"
-        value={`₹${Number(customer.total_due_amount).toLocaleString()}`}
+        value={formatCurrency(customer.total_due_amount)}
       />
 
     </View>
@@ -257,7 +259,7 @@ Customer Summary
   </Text>
 
   <Text style={styles.planPrice}>
-    ₹{Number(plan?.price || 0).toLocaleString()}
+    {formatCurrency(plan?.price || 0)}
   </Text>
 
   <Text style={styles.planValidity}>
@@ -282,7 +284,7 @@ Selected Plan
 </Text>
 
 <Text style={styles.bottomPrice}>
-₹{Number(plan?.price || 0).toLocaleString()}
+{formatCurrency(plan?.price || 0)}
  • {plan?.validity_days} Days
 </Text>
 
@@ -315,9 +317,9 @@ disabled={saving || !plan || confirmVisible}
 
 Selected Plan: ${plan?.name}
 
-Plan Price: ₹${Number(plan?.price || 0).toLocaleString()}
+Plan Price: ${formatCurrency(plan?.price || 0)}
 
-Outstanding Due: ₹${Number(customer?.total_due_amount || 0).toLocaleString()}
+Outstanding Due: ${formatCurrency(customer?.total_due_amount || 0)}
 
 Do you want to continue?`}
   confirmText="Renew"

@@ -24,6 +24,8 @@ import {
   useNavigation,
 } from "@react-navigation/native";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function PlansScreen() {
 const navigation =
   useNavigation<any>();
@@ -135,7 +137,7 @@ refreshControl={
               </Text>
 
               <Text style={styles.details}>
-               ₹{Number(item.price).toLocaleString()} • {item.validity_days} Days
+               {formatCurrency(item.price)} • {item.validity_days} Days
               </Text>
 
             </View>

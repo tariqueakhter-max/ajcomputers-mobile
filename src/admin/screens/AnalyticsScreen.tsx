@@ -25,6 +25,8 @@ import {
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function AnalyticsScreen() {
   const [analytics, setAnalytics] = useState({
     totalCustomers: 0,
@@ -131,21 +133,21 @@ async function loadAnalytics() {
           <StatCard
             title="Revenue"
  icon="cash"
-            value={`₹${analytics.totalRevenue.toLocaleString()}`}
+            value={formatCurrency(analytics.totalRevenue)}
             color="#9333ea"
           />
 
           <StatCard
             title="Today's Revenue"
  icon="credit-card"
-            value={`₹${analytics.todayRevenue.toLocaleString()}`}
+            value={formatCurrency(analytics.todayRevenue)}
             color="#0ea5e9"
           />
 
           <StatCard
             title="Outstanding"
  icon="cash-remove"
-            value={`₹${analytics.totalDue.toLocaleString()}`}
+            value={formatCurrency(analytics.totalDue)}
             color="#ef4444"
           />
 

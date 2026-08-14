@@ -1,42 +1,27 @@
+import {
+  formatDisplayDate,
+  getDaysRemainingFromDate,
+  getExpiryDate,
+} from "../services/dateService";
 
 export function formatDate(
   dateString?: string
 ) {
-  if (!dateString) return "-";
-
-  return new Date(dateString)
-    .toLocaleDateString("en-GB")
-    .replace(/\//g, "-");
+  return formatDisplayDate(dateString);
 }
 
 export function calculateExpiryDate(
   renewalDate: string,
   validityDays: number
 ) {
-  const [y, m, d] =
-    renewalDate.split("-").map(Number);
-
-  const date = new Date(
-    y,
-    m - 1,
-    d
+  return (
+    getExpiryDate(renewalDate, validityDays) ??
+    new Date()
   );
-
-  date.setDate(
-    date.getDate() +
-      Number(validityDays || 30) -
-      1
-  );
-
-  return date;
 }
 
 export function getDaysRemaining(
   expiryDate: Date
 ) {
-  return Math.ceil(
-    (expiryDate.getTime() -
-      new Date().getTime()) /
-      (1000 * 60 * 60 * 24)
-  );
+  return getDaysRemainingFromDate(expiryDate);
 }

@@ -11,6 +11,8 @@ import {
   useRoute,
 } from "@react-navigation/native";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function PaymentReceiptScreen(){
 
 const route =
@@ -32,7 +34,7 @@ Payment Receipt
 
 <DetailRow
 label="Amount"
-value={`₹${payment.amount}`}
+value={formatCurrency(payment.amount)}
 />
 
 <DetailRow

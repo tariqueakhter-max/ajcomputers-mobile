@@ -27,6 +27,8 @@ import {
   updateCustomer,
 } from "../services/billing";
 
+import { formatCurrency } from "../../utils/currency";
+
 
 export default function CustomerForm({
 
@@ -322,7 +324,7 @@ setSelectedPlan(plan)
 </Text>
 
 <Text style={styles.planPrice}>
-₹{Number(plan.price).toLocaleString()}
+{formatCurrency(plan.price)}
 </Text>
 
 </TouchableOpacity>

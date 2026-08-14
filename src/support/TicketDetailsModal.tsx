@@ -9,6 +9,8 @@ import {
   ScrollView,
 } from "react-native";
 
+import { formatDateTime } from "../services/dateService";
+
 type Props = {
   visible: boolean;
   ticket: any;
@@ -105,9 +107,7 @@ Created
 </Text>
 
 <Text style={styles.value}>
-{new Date(
-ticket.created_at
-).toLocaleString("en-IN")}
+{formatDateTime(ticket.created_at)}
 </Text>
 
 <Text style={styles.label}>

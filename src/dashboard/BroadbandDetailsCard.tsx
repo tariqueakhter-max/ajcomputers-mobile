@@ -8,13 +8,15 @@ import {
 
 import DetailRow from "../components/DetailRow";
 
+import { formatCurrency } from "../utils/currency";
+import { formatDate } from "../services/dateService";
+
 type Props = {
   showDetails: boolean;
   setShowDetails: (show: boolean) => void;
   customerData: any;
   expiryDate: string;
   planTitle: string;
-  formatDate: (date: string) => string;
 };
 
 export default function BroadbandDetailsCard({
@@ -23,7 +25,6 @@ export default function BroadbandDetailsCard({
   customerData,
   expiryDate,
   planTitle,
-  formatDate,
 }: Props) {
 
   return (
@@ -55,7 +56,7 @@ export default function BroadbandDetailsCard({
 
           <DetailRow
             title="Amount"
-            value={`₹${customerData.plan_amount}`}
+            value={formatCurrency(customerData.plan_amount)}
           />
 
           <DetailRow

@@ -1,3 +1,5 @@
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
 export function formatDate(date: any) {
   return formatDisplayDate(date);
 }
@@ -10,19 +12,54 @@ export function formatDateTime(date: any) {
   return `${formatDisplayDate(date)} • ${formatDisplayTime(date)}`;
 }
 
+function parseDateOnly(value: string) {
+  const [y, m, d] = value.split("-").map(Number);
 
-export function calculateExpiryDate(
-  startDate: string,
-  days = 30
+  return { y, m, d };
+}
+
+function startOfDay(date: Date) {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    0,
+    0,
+    0,
+    0
+  );
+}
+
+function endOfDay(date: Date) {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    23,
+    59,
+    59,
+    999
+  );
+}
+
+export function getExpiryDate(
+  startDate?: string,
+  days: number = 30
 ) {
-  if (!startDate) return "";
+  if (!startDate) return null;
 
-  const [y, m, d] = startDate.split("-").map(Number);
+  const { y, m, d } = parseDateOnly(startDate);
 
   const date = new Date(y, m - 1, d);
 
-  date.setDate(date.getDate() + days - 1);
+  date.setDate(
+    date.getDate() + Number(days || 30) - 1
+  );
 
+  return date;
+}
+
+export function toDateOnlyString(date: Date) {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
@@ -30,58 +67,41 @@ export function calculateExpiryDate(
   return `${yyyy}-${mm}-${dd}`;
 }
 
+export function calculateExpiryDate(
+  startDate: string,
+  days = 30
+) {
+  const expiry = getExpiryDate(startDate, days);
+
+  return expiry ? toDateOnlyString(expiry) : "";
+}
+
+export function getDaysRemainingFromDate(
+  expiryDate: Date
+) {
+  const diff =
+    endOfDay(expiryDate).getTime() -
+    startOfDay(new Date()).getTime();
+
+  return Math.floor(diff / MS_PER_DAY);
+}
+
 export function getDaysRemaining(expiryDate?: string) {
   if (!expiryDate) return 0;
 
-  const today = new Date();
+  const { y, m, d } = parseDateOnly(expiryDate);
 
-  const startToday = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-    0,
-    0,
-    0,
-    0
-  );
-
-  const [y, m, d] = expiryDate.split("-").map(Number);
-
-  const expiry = new Date(
-    y,
-    m - 1,
-    d,
-    23,
-    59,
-    59,
-    999
-  );
-
-  const diff = expiry.getTime() - startToday.getTime();
-
-  return Math.floor(
-    diff / (1000 * 60 * 60 * 24)
+  return getDaysRemainingFromDate(
+    new Date(y, m - 1, d)
   );
 }
 
 export function getStatus(expiryDate?: string) {
   if (!expiryDate) return "expired";
 
-  const now = new Date();
+  const { y, m, d } = parseDateOnly(expiryDate);
 
-  const [y, m, d] = expiryDate.split("-").map(Number);
-
-  const expiry = new Date(
-    y,
-    m - 1,
-    d,
-    23,
-    59,
-    59,
-    999
-  );
-
-  if (now > expiry) {
+  if (new Date() > endOfDay(new Date(y, m - 1, d))) {
     return "expired";
   }
 
@@ -117,4 +137,3 @@ export function formatDisplayTime(date: any) {
 
   return `${hh}:${mm}:${ss}`;
 }
-

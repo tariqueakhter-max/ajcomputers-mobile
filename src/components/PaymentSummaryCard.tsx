@@ -5,6 +5,8 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props = {
   dueAmount: number;
 };
@@ -36,7 +38,7 @@ Outstanding Due
 </Text>
 
 <Text style={styles.amount}>
-₹{dueAmount.toLocaleString("en-IN")}
+{formatCurrency(dueAmount)}
 </Text>
 
 <View

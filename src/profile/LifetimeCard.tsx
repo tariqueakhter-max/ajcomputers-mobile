@@ -6,6 +6,8 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props = {
   totalPaid: number;
   paymentCount: number;
@@ -33,7 +35,7 @@ Lifetime Paid
 </Text>
 
 <Text style={styles.amount}>
-₹{totalPaid.toLocaleString("en-IN")}
+{formatCurrency(totalPaid)}
 </Text>
 
 </View>

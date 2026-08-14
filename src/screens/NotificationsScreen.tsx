@@ -22,6 +22,7 @@ import {
 } from "../notifications";
 
 import { COLORS } from "../constants/colors";
+import { formatDate } from "../services/dateService";
 
 export default function NotificationsScreen() {
 
@@ -128,9 +129,7 @@ filtered.map((item)=>(
 key={item.id}
 title={item.title}
 message={item.message}
-date={new Date(
-item.created_at
-).toLocaleDateString()}
+date={formatDate(item.created_at)}
 read={item.is_read}
 onPress={async () => {
 

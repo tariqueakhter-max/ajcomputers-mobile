@@ -28,6 +28,8 @@ import {
 useNavigation,
 } from "@react-navigation/native";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function PaymentHistoryScreen() {
 
   const route = useRoute<any>();
@@ -131,7 +133,7 @@ Total Payments
 style={styles.summaryAmount}
 >
 
-₹{totalPaid.toLocaleString()}
+{formatCurrency(totalPaid)}
 
 </Text>
 
@@ -190,7 +192,7 @@ alignItems:"center",
 <View>
 
 <Text style={styles.amount}>
-₹{Number(item.amount).toLocaleString()}
+{formatCurrency(item.amount)}
 </Text>
 
 <Text style={styles.date}>

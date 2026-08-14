@@ -9,6 +9,8 @@ import { AnimatedCircularProgress } from "react-native-circular-progress";
 
 import ActionButton from "../components/ActionButton";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props = {
   paymentHealth: number;
   accountColor: string;
@@ -90,7 +92,7 @@ export default function AccountHealthCard({
 </Text>
 
 <Text style={styles.dueAmount}>
-  ₹{dueAmount.toLocaleString("en-IN")}
+  {formatCurrency(dueAmount)}
 </Text>
 
 {dueAmount > 0 && (

@@ -19,6 +19,8 @@ import {
   SafeAreaView,
 } from "react-native-safe-area-context";
 
+import { formatCurrency } from "../utils/currency";
+
 
 type Props = {
   visible: boolean;
@@ -200,7 +202,7 @@ Tap receipt number to copy
   </Text>
 
   <Text style={styles.amount}>
-    ₹{payment?.amount}
+    {formatCurrency(payment?.amount)}
   </Text>
 
 </View>
@@ -212,7 +214,7 @@ Tap receipt number to copy
   </Text>
 
   <Text style={styles.value}>
-    ₹{customer?.total_due_amount ?? 0}
+    {formatCurrency(customer?.total_due_amount ?? 0)}
   </Text>
 
 </View>

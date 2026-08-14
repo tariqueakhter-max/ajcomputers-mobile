@@ -36,6 +36,8 @@ import {
   ScrollView,
 } from "react-native";
 
+import { formatCurrency } from "../../utils/currency";
+
 
 export default function ReceivePaymentScreen() {
 
@@ -174,7 +176,7 @@ if (loading || !customer) {
           </Text>
 
           <Text style={styles.dueAmount}>
-            ₹{Number(customer.total_due_amount).toLocaleString()}
+            {formatCurrency(customer.total_due_amount)}
           </Text>
 
         </View>

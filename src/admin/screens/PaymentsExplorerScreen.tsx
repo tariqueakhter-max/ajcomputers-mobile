@@ -39,6 +39,8 @@ import {
   unsubscribeChannel,
 } from "../services/realtimeService";
 
+import { formatCurrency } from "../../utils/currency";
+
 
 export default function PaymentsExplorerScreen() {
 
@@ -375,7 +377,7 @@ updateSummary(filtered);
   <View style={styles.summaryCard}>
 
     <Text style={styles.summaryAmount}>
-      ₹{totalAmount.toLocaleString()}
+      {formatCurrency(totalAmount)}
     </Text>
 
     <Text style={styles.summaryCount}>
@@ -388,7 +390,7 @@ updateSummary(filtered);
       </Text>
 
       <Text style={styles.cash}>
-        ₹{cashTotal.toLocaleString()}
+        {formatCurrency(cashTotal)}
       </Text>
     </View>
 
@@ -398,7 +400,7 @@ updateSummary(filtered);
       </Text>
 
       <Text style={styles.online}>
-        ₹{onlineTotal.toLocaleString()}
+        {formatCurrency(onlineTotal)}
       </Text>
     </View>
 
@@ -435,7 +437,7 @@ updateSummary(filtered);
   </Text>
 
   <Text style={styles.amount}>
-    ₹{item.amount}
+    {formatCurrency(item.amount)}
   </Text>
 </View>
 
@@ -452,7 +454,7 @@ updateSummary(filtered);
   </Text>
 
   <Text style={styles.infoValue}>
-    ₹{item.billing_customers?.total_due_amount ?? 0}
+    {formatCurrency(item.billing_customers?.total_due_amount ?? 0)}
   </Text>
 </View>
 

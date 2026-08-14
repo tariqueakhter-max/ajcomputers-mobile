@@ -10,6 +10,8 @@ StyleSheet,
 
 import GradientButton from "./GradientButton";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props={
 
 visible:boolean;
@@ -55,7 +57,7 @@ Payment Successful
 </Text>
 
 <Text style={styles.amount}>
-₹{amount}
+{formatCurrency(amount)}
 </Text>
 
 <Text style={styles.message}>

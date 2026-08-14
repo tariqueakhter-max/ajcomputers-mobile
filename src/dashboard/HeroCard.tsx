@@ -5,6 +5,8 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props = {
   customerData: any;
   active: boolean;
@@ -88,7 +90,7 @@ export default function HeroCard({
           <Text style={styles.cardIcon}>💰</Text>
           <Text style={styles.cardTitle}>Outstanding</Text>
           <Text style={styles.cardValue}>
-            ₹{customerData.total_due_amount ?? 0}
+            {formatCurrency(customerData.total_due_amount ?? 0)}
           </Text>
         </View>
       </View>

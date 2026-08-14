@@ -11,6 +11,8 @@ import {
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 
+import { formatCurrency } from "../../../utils/currency";
+
 type Props = {
   todayCollection: number;
   totalDue: number;
@@ -100,7 +102,7 @@ return (
   style={styles.collection}
 >
 
-        ₹{todayCollection.toLocaleString()}
+        {formatCurrency(todayCollection)}
       </Text>
 
     </View>
@@ -124,7 +126,7 @@ return (
   style={styles.due}
 >
 
-        ₹{totalDue.toLocaleString()}
+        {formatCurrency(totalDue)}
       </Text>
 
     </View>
