@@ -24,6 +24,8 @@ import {
   unsubscribeChannel,
 } from "../services/realtimeService";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function ReportsDashboardScreen() {
 
   const navigation = useNavigation<any>();
@@ -91,7 +93,7 @@ onRefresh={refresh}
 
   <SummaryCard
     title="Today"
-    value={`₹${stats?.todayCollection?.toLocaleString() ?? 0}`}
+    value={formatCurrency(stats?.todayCollection)}
     color="#22C55E"
   />
 
@@ -109,7 +111,7 @@ onRefresh={refresh}
 
   <SummaryCard
     title="Revenue"
-    value={`₹${stats?.totalRevenue?.toLocaleString() ?? 0}`}
+    value={formatCurrency(stats?.totalRevenue)}
     color="#A855F7"
   />
 

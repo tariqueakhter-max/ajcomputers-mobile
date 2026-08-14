@@ -22,6 +22,8 @@ import {
   getPlans,
 } from "../services/billing";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function SelectPlanScreen() {
 
   const navigation =
@@ -170,7 +172,7 @@ onPress={() => {
 
 
         <Text style={styles.price}>
-          ₹{Number(item.price).toLocaleString()}
+          {formatCurrency(item.price)}
         </Text>
 
       </TouchableOpacity>

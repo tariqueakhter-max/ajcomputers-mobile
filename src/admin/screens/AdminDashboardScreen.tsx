@@ -15,6 +15,8 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { subscribeCustomers, subscribePayments, } from "../services/realtimeService";
 import { supabase } from "../../lib/supabase";
 
+import { formatCurrency } from "../../utils/currency";
+
 
 export default function AdminDashboardScreen() {
 
@@ -312,7 +314,7 @@ setLatestPayments(payments);
 <View style={styles.kpiContainer}>
     <StatCard
       title="Outstanding Due"
-      value={`₹${stats.totalDue.toLocaleString()}`}
+      value={formatCurrency(stats.totalDue)}
       subtitle="Pending Amount"
       icon="cash-remove"
       color="#EF4444"
@@ -325,7 +327,7 @@ setLatestPayments(payments);
 
     <StatCard
       title="Today's Collection"
-      value={`₹${stats.todayCollection.toLocaleString()}`}
+      value={formatCurrency(stats.todayCollection)}
       subtitle="Collected Today"
       icon="cash"
       color="#22C55E"
@@ -338,7 +340,7 @@ setLatestPayments(payments);
 
     <StatCard
       title="Yesterday"
-      value={`₹${stats.yesterdayCollection.toLocaleString()}`}
+      value={formatCurrency(stats.yesterdayCollection)}
       subtitle="Previous Day"
       icon="history"
       color="#F97316"
@@ -351,7 +353,7 @@ setLatestPayments(payments);
 
     <StatCard
       title="Revenue"
-      value={`₹${stats.totalRevenue.toLocaleString()}`}
+      value={formatCurrency(stats.totalRevenue)}
       subtitle="Overall Revenue"
       icon="chart-line"
       color="#9333EA"
@@ -498,7 +500,7 @@ minute:"2-digit",
 </View>
 
 <Text style={styles.paymentAmount}>
-₹{payment.amount}
+{formatCurrency(payment.amount)}
 </Text>
 
 </TouchableOpacity>

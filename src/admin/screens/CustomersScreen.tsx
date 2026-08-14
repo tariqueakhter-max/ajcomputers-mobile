@@ -40,6 +40,8 @@ import {
   unsubscribeChannel,
 } from "../services/realtimeService";
 
+import { formatCurrency } from "../../utils/currency";
+
 
 export default function CustomersScreen() {
 
@@ -485,7 +487,7 @@ function openCustomer(customer: any) {
       },
     ]}
   >
-    ₹{Number(item.total_due_amount || 0).toLocaleString()}
+    {formatCurrency(item.total_due_amount || 0)}
   </Text>
 
 </View>

@@ -13,6 +13,8 @@ import {
 
 import { getPayments } from "../services/billing/payment";
 
+import { formatCurrency } from "../../utils/currency";
+
 export default function MonthlyReportScreen() {
 
   const [payments, setPayments] =
@@ -69,7 +71,7 @@ export default function MonthlyReportScreen() {
       <View style={styles.summary}>
 
         <Text style={styles.amount}>
-          ₹{total.toLocaleString()}
+          {formatCurrency(total)}
         </Text>
 
         <Text style={styles.title}>
@@ -90,7 +92,7 @@ export default function MonthlyReportScreen() {
             </Text>
 
             <Text style={styles.details}>
-              ₹{item.amount}
+              {formatCurrency(item.amount)}
             </Text>
 
           </View>

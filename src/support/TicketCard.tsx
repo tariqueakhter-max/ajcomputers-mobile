@@ -7,6 +7,8 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatDateTime } from "../services/dateService";
+
 type Props = {
   ticket: any;
   onPress: () => void;
@@ -74,9 +76,7 @@ backgroundColor:color,
 </View>
 
 <Text style={styles.date}>
-{new Date(
-ticket.created_at
-).toLocaleString("en-IN")}
+{formatDateTime(ticket.created_at)}
 </Text>
 
 {expanded && (

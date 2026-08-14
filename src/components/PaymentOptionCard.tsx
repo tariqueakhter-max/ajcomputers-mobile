@@ -6,6 +6,8 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatCurrency } from "../utils/currency";
+
 type Props = {
   title: string;
   amount: number;
@@ -83,7 +85,7 @@ color,
 },
 ]}
 >
-₹{amount.toLocaleString("en-IN")}
+{formatCurrency(amount)}
 </Text>
 
 <Text style={styles.tapText}>

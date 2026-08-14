@@ -14,6 +14,8 @@ import {
 
 import { getPayments } from "../services/billing/payment";
 
+import { formatCurrency } from "../../utils/currency";
+
 
 export default function DailyReportScreen() {
 
@@ -59,7 +61,7 @@ const onlineTotal = payments
       <View style={styles.summary}>
 
 <Text style={styles.amount}>
-₹{total.toLocaleString()}
+{formatCurrency(total)}
 </Text>
 
 <Text style={styles.subtitle}>
@@ -79,7 +81,7 @@ Cash
 </Text>
 
 <Text style={styles.smallValue}>
-₹{cashTotal.toLocaleString()}
+{formatCurrency(cashTotal)}
 </Text>
 
 </View>
@@ -91,7 +93,7 @@ Online
 </Text>
 
 <Text style={styles.smallValue}>
-₹{onlineTotal.toLocaleString()}
+{formatCurrency(onlineTotal)}
 </Text>
 
 </View>
@@ -127,7 +129,7 @@ renderItem={({ item }) => (
 </Text>
 
 <Text style={styles.details}>
-₹{item.amount} • {item.payment_mode}
+{formatCurrency(item.amount)} • {item.payment_mode}
 </Text>
 
 </View>

@@ -45,6 +45,9 @@ import PaymentSuccessModal from "../components/PaymentSuccessModal";
 import PaymentReceiptModal from "../components/PaymentReceiptModal";
 import PaymentHistoryCard from "../components/PaymentHistoryCard";
 
+import { formatCurrency } from "../utils/currency";
+import { formatDate } from "../services/dateService";
+
 
 export default function PaymentsScreen({
   customer,
@@ -328,18 +331,6 @@ useEffect(() => {
 
 
 
-function formatDate(
-  dateString: string
-) {
-  const d = new Date(
-    dateString
-  );
-
-  return d.toLocaleDateString(
-    "en-GB"
-  );
-}
-
   async function loadPayments() {
     try {
       const response = await fetch(
@@ -522,7 +513,7 @@ if (
   </Text>
 
   <Text style={styles.summaryAmount}>
-    ₹{totalPaid}
+    {formatCurrency(totalPaid)}
   </Text>
 </View>
 
@@ -533,7 +524,7 @@ if (
     </Text>
 
     <Text style={styles.latestAmount}>
-      ₹{latestPayment.amount}
+      {formatCurrency(latestPayment.amount)}
     </Text>
 
     <Text style={styles.latestDate}>
@@ -561,7 +552,6 @@ if (
   visible={!!selectedPayment}
   payment={selectedPayment}
   customer={customer}
-  formatDate={formatDate}
   onClose={() =>
     setSelectedPayment(null)
   }

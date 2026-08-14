@@ -40,7 +40,6 @@ import {
 
 
 import {
-  formatDate,
   calculateExpiryDate,
   getDaysRemaining,
 } from "../utils/dateUtils";
@@ -424,7 +423,6 @@ contentContainerStyle={{
     customerData={customerData}
     expiryDate={expiryDate.toISOString()}
     planTitle={planTitle}
-    formatDate={formatDate}
   />
 </View>
 

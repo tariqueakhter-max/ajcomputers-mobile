@@ -5,16 +5,16 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { formatDate } from "../services/dateService";
+
 type Props = {
   renewalDate: string;
   expiryDate: string;
-  formatDate: (date: string) => string;
 };
 
 export default function RenewalDatesCard({
   renewalDate,
   expiryDate,
-  formatDate,
 }: Props) {
 
   return (
