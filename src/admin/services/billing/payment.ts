@@ -57,7 +57,12 @@ const {
   .select()
   .single();
 
-if (paymentError) throw paymentError;
+if (paymentError) {
+  throw new Error(
+    `The balance was updated but the payment record could not be saved, ` +
+    `so it needs to be reconciled manually: ${paymentError.message}`
+  );
+}
 
 return payment;
 

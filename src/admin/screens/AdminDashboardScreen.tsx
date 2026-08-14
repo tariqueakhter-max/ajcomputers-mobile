@@ -14,11 +14,15 @@ import { getDashboardStats, getLatestPayments, } from "../services/dashboardServ
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { subscribeCustomers, subscribePayments, } from "../services/realtimeService";
 import { supabase } from "../../lib/supabase";
+import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
+
 
 
 export default function AdminDashboardScreen() {
 
 const navigation = useNavigation<any>();
+const { showToast } = useToast();
 const [refreshing, setRefreshing] = useState(false);
 const [searchVisible, setSearchVisible] = useState(false);
 const [recentActivities, setRecentActivities] = useState<any[]>([]);
@@ -81,7 +85,14 @@ setLatestPayments(payments);
 
       setStats(data);
     } catch (err) {
-      console.log(err);
+      showToast(
+        handleError(
+          "ADMIN_DASHBOARD",
+          err,
+          "Unable to load the dashboard."
+        ),
+        "error"
+      );
     }
   }, []);
 

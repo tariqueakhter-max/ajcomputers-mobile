@@ -12,6 +12,7 @@ import {
 
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
 
 
 export default function AdminLoginScreen() {
@@ -22,10 +23,29 @@ export default function AdminLoginScreen() {
   const [password, setPassword] = useState("");
 
   const login = async () => {
-  const admin = await validateAdminLogin(
-    username,
-    password
-  );
+  let admin;
+
+  try {
+
+    admin = await validateAdminLogin(
+      username,
+      password
+    );
+
+  } catch (error) {
+
+    showToast(
+      handleError(
+        "ADMIN_AUTH",
+        error,
+        "Unable to sign in. Please try again."
+      ),
+      "error"
+    );
+
+    return;
+
+  }
 
   if (!admin) {
 

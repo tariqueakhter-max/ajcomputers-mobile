@@ -28,9 +28,15 @@ import {
 useNavigation,
 } from "@react-navigation/native";
 
+import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
+
+
 export default function PaymentHistoryScreen() {
 
   const route = useRoute<any>();
+
+const { showToast } = useToast();
 
 const navigation =
 useNavigation<any>();
@@ -83,7 +89,14 @@ async function loadPayments() {
 
   } catch (e) {
 
-    console.log(e);
+    showToast(
+      handleError(
+        "PAYMENTS",
+        e,
+        "Unable to load payment history."
+      ),
+      "error"
+    );
 
   }
 

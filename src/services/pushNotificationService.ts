@@ -5,6 +5,7 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 import { supabase } from "../lib/supabase";
+import Logger from "./logger";
 
 Notifications.setNotificationHandler({
 
@@ -20,13 +21,11 @@ Notifications.setNotificationHandler({
 });
 
 Notifications.addNotificationReceivedListener((notification) => {
-  console.log("🔔 Notification received:");
-  console.log(notification);
+  Logger.info("NOTIFICATION", notification);
 });
 
 Notifications.addNotificationResponseReceivedListener((response) => {
-  console.log("👆 Notification tapped:");
-  console.log(response);
+  Logger.info("NOTIFICATION", response);
 });
 
 export async function registerForPushNotifications(
@@ -35,7 +34,10 @@ export async function registerForPushNotifications(
 
   if (!Device.isDevice) {
 
-    console.log("Physical device required.");
+    Logger.warn(
+      "NOTIFICATION",
+      "Push notifications require a physical device."
+    );
 
     return null;
 
@@ -55,7 +57,10 @@ export async function registerForPushNotifications(
 
   if (status !== "granted") {
 
-    console.log("Permission denied.");
+    Logger.warn(
+      "NOTIFICATION",
+      "Push notification permission denied."
+    );
 
     return null;
 
@@ -67,9 +72,9 @@ export async function registerForPushNotifications(
 
   if (!projectId) {
 
-    console.log("Missing EAS Project ID");
-
-    return null;
+    throw new Error(
+      "Missing EAS project ID: push notifications cannot be registered."
+    );
 
   }
 
@@ -108,7 +113,7 @@ export async function registerForPushNotifications(
   const deviceName =
     Device.deviceName || "Android";
 
-const { data, error } = await supabase
+const { error } = await supabase
   .from("device_tokens")
 .upsert(
   {
@@ -125,17 +130,14 @@ const { data, error } = await supabase
   .select();
 
 if (error) {
-  console.log("SUPABASE PUSH ERROR");
-  console.log(error);
-} else {
-  console.log("DEVICE TOKEN SAVED");
-  console.log(data);
+  throw new Error(
+    `Unable to save the device push token: ${error.message}`
+  );
 }
 
-
-  console.log(
-    "Push Token:",
-    token
+  Logger.info(
+    "NOTIFICATION",
+    "Device push token saved."
   );
 
   return token;

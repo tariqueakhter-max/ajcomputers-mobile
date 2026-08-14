@@ -2,6 +2,8 @@ import {
 Audio,
 } from "expo-av";
 
+import Logger from "./logger";
+
 let sound:any;
 
 export async function playSuccess(){
@@ -19,6 +21,10 @@ require("../assets/sounds/success.mp3")
 
 await sound.playAsync();
 
-}catch{}
+}catch(e){
+
+Logger.warn("SOUND", e);
+
+}
 
 }

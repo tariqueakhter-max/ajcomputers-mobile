@@ -19,6 +19,9 @@ import {
   formatDate,
 } from "../utils/dateUtils";
 
+import { useToast } from "../context/ToastContext";
+import { handleError } from "../services/errorHandler";
+
 import ProfileHeader from "../profile/ProfileHeader";
 import ServiceCard from "../profile/ServiceCard";
 import LifetimeCard from "../profile/LifetimeCard";
@@ -50,6 +53,8 @@ const [
   setRefreshing,
 ] = useState(false);
 
+const { showToast } = useToast();
+
 async function loadCustomer(){
 
 try{
@@ -63,7 +68,14 @@ setCustomerData(data);
 
 }catch(e){
 
-console.log(e);
+showToast(
+handleError(
+"PROFILE",
+e,
+"Unable to load your profile."
+),
+"error"
+);
 
 }
 
@@ -83,7 +95,14 @@ setPayments(data);
 
 }catch(e){
 
-console.log(e);
+showToast(
+handleError(
+"PROFILE",
+e,
+"Unable to load your payment history."
+),
+"error"
+);
 
 }
 

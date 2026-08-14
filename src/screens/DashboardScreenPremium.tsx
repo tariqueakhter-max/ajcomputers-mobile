@@ -45,6 +45,9 @@ import {
   getDaysRemaining,
 } from "../utils/dateUtils";
 
+import Logger from "../services/logger";
+import { getErrorMessage } from "../services/errorHandler";
+
 
 export default function DashboardScreenPremium({
 
@@ -99,8 +102,21 @@ setLastUpdated(new Date());
 
 async function loadAnnouncement(){
 
-const data=
+let data;
+
+try{
+
+data=
 await getLatestAnnouncement();
+
+}catch(e){
+
+// A missing announcement must not break the dashboard.
+Logger.error("DASHBOARD",e);
+
+return;
+
+}
 
 if(!data) return;
 
@@ -177,10 +193,13 @@ const loadLatestCustomer = useCallback(async () => {
 
 
   } catch (err) {
-    console.log(err);
+    Logger.error("DASHBOARD", err);
 
     setError(
-      "Unable to refresh dashboard."
+      getErrorMessage(
+        err,
+        "Unable to refresh dashboard."
+      )
     );
   } finally {
     setLoading(false);

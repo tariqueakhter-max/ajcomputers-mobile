@@ -20,6 +20,8 @@ import {
   clearAdminSession,
 } from "../services/adminAuthService";
 
+import { handleError } from "../../services/errorHandler";
+
 export default function SettingsScreen() {
 
   const navigation = useNavigation<any>();
@@ -66,10 +68,14 @@ async function syncDatabase() {
       "success"
     );
 
-  } catch {
+  } catch (error) {
 
     showToast(
-      "Synchronization failed",
+      handleError(
+        "SETTINGS",
+        error,
+        "Synchronization failed"
+      ),
       "error"
     );
 

@@ -18,6 +18,7 @@ import {
 
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
 
 import {
   MaterialCommunityIcons,
@@ -39,7 +40,14 @@ const { showToast } = useToast();
       const data = await getTickets();
       setTickets(data);
     } catch (err) {
-      console.log(err);
+      showToast(
+        handleError(
+          "TICKETS",
+          err,
+          "Unable to load tickets."
+        ),
+        "error"
+      );
     }
   }
 
@@ -70,10 +78,14 @@ async function markResolved(
 
     loadTickets();
 
-  } catch {
+  } catch (error) {
 
     showToast(
-      "Unable to resolve ticket",
+      handleError(
+        "TICKETS",
+        error,
+        "Unable to resolve ticket"
+      ),
       "error"
     );
 

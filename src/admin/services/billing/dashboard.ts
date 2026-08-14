@@ -1,5 +1,6 @@
 // src/admin/services/adminAnalyticsService.ts
 
+import { assertNoError } from "../../../lib/queryResult";
 import { supabase } from "../../../lib/supabase";
 export async function getAnalytics() {
   const today = new Date().toISOString().split("T")[0];
@@ -19,6 +20,14 @@ export async function getAnalytics() {
     supabase.from("billing_payments").select("*"),
     supabase.from("support_tickets").select("*"),
     supabase.from("announcements").select("*"),
+  ]);
+
+  assertNoError("Unable to load analytics", [
+    customers,
+    paymentsToday,
+    payments,
+    tickets,
+    announcements,
   ]);
 
   const customerList = customers.data || [];

@@ -20,6 +20,8 @@ import {
 import Toast
   from "../../ui/Toast";
 
+import { handleError } from "../../services/errorHandler";
+
 import {
   getPlans,
   addCustomer,
@@ -78,6 +80,8 @@ useEffect(() => {
 
   async function init() {
 
+  try {
+
     const data = await getPlans();
 
     setPlans(data);
@@ -102,6 +106,22 @@ useEffect(() => {
       }
 
     }
+
+  } catch (e) {
+
+    setToastType("error");
+
+    setToastMessage(
+      handleError(
+        "CUSTOMERS",
+        e,
+        "Unable to load the customer form."
+      )
+    );
+
+    setToastVisible(true);
+
+  }
 
   }
 
@@ -231,12 +251,14 @@ navigation.goBack();
 
 }catch(e){
 
-console.log(e);
-
 setToastType("error");
 
 setToastMessage(
+handleError(
+"CUSTOMERS",
+e,
 "Unable to save customer."
+)
 );
 
 setToastVisible(true);

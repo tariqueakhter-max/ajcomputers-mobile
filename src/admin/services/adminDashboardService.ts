@@ -2,8 +2,8 @@ import { supabase } from "../../lib/supabase";
 
 export async function getDashboardStats() {
   const [
-    { data: customers },
-    { data: payments },
+    { data: customers, error: customersError },
+    { data: payments, error: paymentsError },
   ] = await Promise.all([
     supabase
       .from("billing_customers")
@@ -15,6 +15,10 @@ export async function getDashboardStats() {
       .order("created_at", { ascending: false })
       .limit(5),
   ]);
+
+  if (customersError) throw customersError;
+
+  if (paymentsError) throw paymentsError;
 
   const list = customers || [];
 

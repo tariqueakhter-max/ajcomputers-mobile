@@ -24,9 +24,14 @@ import {
   unsubscribeChannel,
 } from "../services/realtimeService";
 
+import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
+
+
 export default function ReportsDashboardScreen() {
 
   const navigation = useNavigation<any>();
+const { showToast } = useToast();
 const [stats, setStats] = React.useState<any>(null);
 const [refreshing, setRefreshing] = React.useState(false);
 
@@ -54,7 +59,14 @@ async function loadDashboard() {
     const data = await getDashboardStats();
     setStats(data);
   } catch (e) {
-    console.log(e);
+    showToast(
+      handleError(
+        "REPORTS",
+        e,
+        "Unable to load reports."
+      ),
+      "error"
+    );
   }
 }
 

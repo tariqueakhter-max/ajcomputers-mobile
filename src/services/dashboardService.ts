@@ -25,9 +25,9 @@ export async function getLatestAnnouncement() {
         ascending: false,
       })
       .limit(1)
-      .single();
+      .maybeSingle();
 
-  if (error) return null;
+  if (error) throw error;
 
   return data;
 }

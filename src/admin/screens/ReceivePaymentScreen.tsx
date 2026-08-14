@@ -34,7 +34,10 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
+  Alert,
 } from "react-native";
+
+import { handleError } from "../../services/errorHandler";
 
 
 export default function ReceivePaymentScreen() {
@@ -92,7 +95,6 @@ if (Number(amount) > Number(customer.total_due_amount)) {
 }
 
   try {
-    console.log("Receive Payment clicked");
 
 const payment = await savePayment(
   customer,
@@ -101,16 +103,23 @@ const payment = await savePayment(
   notes
 );
 
-console.log("Payment saved successfully");
-
 setPayment(payment);
 
 setShowSuccess(true);
 setSaving(false);
 
   } catch (error) {
-  console.log(error);
+
   setSaving(false);
+
+  Alert.alert(
+    "Payment Not Saved",
+    handleError(
+      "ADMIN_PAYMENT",
+      error,
+      "The payment could not be saved. Please try again."
+    )
+  );
 }
 
 }
@@ -132,7 +141,16 @@ async function loadCustomer() {
     );
 
   } catch (e) {
-    console.log(e);
+
+    Alert.alert(
+      "Customer Unavailable",
+      handleError(
+        "ADMIN_PAYMENT",
+        e,
+        "Unable to load this customer."
+      )
+    );
+
   } finally {
     setLoading(false);
   }

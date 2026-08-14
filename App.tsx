@@ -14,6 +14,7 @@ import SplashScreen from "./src/screens/SplashScreen";
 import { getCustomer, } from "./src/services/storageService";
 import BottomNav from "./src/components/BottomNav";
 import { ToastProvider, } from "./src/context/ToastContext";
+import Logger from "./src/services/logger";
 
 
 
@@ -84,13 +85,18 @@ if (savedCustomer) {
 
   } catch (e) {
 
-    console.log(e);
+    // Push notifications are optional, so a failure must not block startup.
+    Logger.error("PUSH", e);
 
   }
 
 }
 
-  } catch {}
+  } catch (e) {
+
+    Logger.error("STARTUP", e);
+
+  }
 
   setLoading(false);
 
@@ -116,7 +122,7 @@ async function loadOpenTickets() {
       .eq("status", "Open");
 
   if (error) {
-    console.log(error);
+    Logger.error("TICKETS", error);
     return;
   }
 

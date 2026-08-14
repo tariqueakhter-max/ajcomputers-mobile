@@ -25,7 +25,13 @@ import {
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 
+import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
+
+
 export default function AnalyticsScreen() {
+  const { showToast } = useToast();
+
   const [analytics, setAnalytics] = useState({
     totalCustomers: 0,
     activeCustomers: 0,
@@ -78,7 +84,14 @@ async function loadAnalytics() {
       const data = await getAnalytics();
       setAnalytics(data);
     } catch (e) {
-      console.log(e);
+      showToast(
+        handleError(
+          "ANALYTICS",
+          e,
+          "Unable to load analytics."
+        ),
+        "error"
+      );
     } finally {
       loadingAnalytics = false;
     }

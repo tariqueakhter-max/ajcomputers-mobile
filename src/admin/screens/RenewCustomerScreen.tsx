@@ -32,6 +32,8 @@ import type {
   BillingCustomer,
 } from "../services/billing";
 
+import { handleError } from "../../services/errorHandler";
+
 export default function RenewCustomerScreen() {
 
   const navigation =
@@ -59,6 +61,9 @@ useEffect(() => {
 
 const [saving, setSaving] =
   useState(false);
+
+const [loadError, setLoadError] =
+  useState("");
 
 const [confirmVisible, setConfirmVisible] =
   useState(false);
@@ -89,7 +94,13 @@ useEffect(() => {
 
     } catch (e) {
 
-      console.log(e);
+      setLoadError(
+        handleError(
+          "RENEWAL",
+          e,
+          "Unable to load this customer."
+        )
+      );
 
     }
 
@@ -114,7 +125,7 @@ if (!customer) {
     <SafeAreaView style={styles.container}>
       <View style={styles.center}>
         <Text style={styles.loading}>
-          Loading Customer...
+          {loadError || "Loading Customer..."}
         </Text>
       </View>
     </SafeAreaView>
@@ -158,12 +169,14 @@ navigation.reset({
 
     } catch (e) {
 
-      console.log(e);
-
 setToastType("error");
 
 setToastMessage(
-  "Renewal failed."
+  handleError(
+    "RENEWAL",
+    e,
+    "Renewal failed."
+  )
 );
 
 setToastVisible(true);

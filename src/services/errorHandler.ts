@@ -1,21 +1,40 @@
 import Logger from "./logger";
 
-export function handleError(error:any){
+const DEFAULT_MESSAGE =
+  "Something went wrong. Please try again.";
 
-Logger.error(
+export function getErrorMessage(
+  error: any,
+  fallback: string = DEFAULT_MESSAGE
+): string {
+  if (!error) return fallback;
 
-"GLOBAL",
+  if (typeof error === "string") return error;
 
-error
+  if (error.name === "AbortError") {
+    return "The request timed out. Check your connection and try again.";
+  }
 
-);
+  // Razorpay surfaces the reason in `description`,
+  // Supabase in `message` (with extra context in `details`).
+  const message =
+    error.description ||
+    error.message ||
+    error.error_description;
 
-if(error?.message){
+  if (!message) return fallback;
 
-return error.message;
-
+  return error.details
+    ? `${message} (${error.details})`
+    : message;
 }
 
-return "Unknown Error";
+export function handleError(
+  tag: string,
+  error: any,
+  fallback: string = DEFAULT_MESSAGE
+): string {
+  Logger.error(tag, error);
 
+  return getErrorMessage(error, fallback);
 }

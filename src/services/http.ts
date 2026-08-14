@@ -1,71 +1,76 @@
 import { API } from "../config/api";
 
-export async function GET(url:string){
+export class HttpError extends Error {
+  status: number;
+  body: string;
 
-const controller=new AbortController();
-
-const timer=setTimeout(()=>{
-
-controller.abort();
-
-},API.TIMEOUT);
-
-try{
-
-const response=await fetch(url,{
-
-headers:{
-
-apikey:API.SUPABASE_KEY,
-
-Authorization:`Bearer ${API.SUPABASE_KEY}`,
-
-},
-
-signal:controller.signal,
-
-});
-
-clearTimeout(timer);
-
-return await response.json();
-
-}catch(e){
-
-clearTimeout(timer);
-
-throw e;
-
+  constructor(status: number, body: string) {
+    super(`Request failed with status ${status}`);
+    this.name = "HttpError";
+    this.status = status;
+    this.body = body;
+  }
 }
 
+async function parse(response: Response) {
+  const text = await response.text();
+
+  if (!response.ok) {
+    throw new HttpError(response.status, text);
+  }
+
+  if (!text) return null;
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("Received a malformed response from the server.");
+  }
 }
 
-export async function POST(
+export async function GET(url: string) {
+  const controller = new AbortController();
 
-url:string,
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, API.TIMEOUT);
 
-body:any
+  try {
+    const response = await fetch(url, {
+      headers: {
+        apikey: API.SUPABASE_KEY,
+        Authorization: `Bearer ${API.SUPABASE_KEY}`,
+      },
+      signal: controller.signal,
+    });
 
-){
+    return await parse(response);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-const response=await fetch(url,{
+export async function POST(url: string, body: any) {
+  const controller = new AbortController();
 
-method:"POST",
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, API.TIMEOUT);
 
-headers:{
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        apikey: API.SUPABASE_KEY,
+        Authorization: `Bearer ${API.SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
 
-apikey:API.SUPABASE_KEY,
-
-Authorization:`Bearer ${API.SUPABASE_KEY}`,
-
-"Content-Type":"application/json",
-
-},
-
-body:JSON.stringify(body),
-
-});
-
-return await response.json();
-
+    return await parse(response);
+  } finally {
+    clearTimeout(timer);
+  }
 }

@@ -11,6 +11,9 @@ import {
   Alert,
 } from "react-native";
 
+import Logger from "../services/logger";
+import { getErrorMessage } from "../services/errorHandler";
+
 export default function ChangePasswordScreen({
   customer,
   onBack,
@@ -88,7 +91,8 @@ export default function ChangePasswordScreen({
 
       if (!response.ok) {
         throw new Error(
-          "Update failed"
+          `Update failed with status ${response.status}: ` +
+          (await response.text())
         );
       }
 
@@ -102,10 +106,15 @@ export default function ChangePasswordScreen({
           },
         ]
       );
-    } catch {
+    } catch (error) {
+      Logger.error("AUTH", error);
+
       Alert.alert(
         "Error",
-        "Unable to update password"
+        getErrorMessage(
+          error,
+          "Unable to update password"
+        )
       );
     }
   }

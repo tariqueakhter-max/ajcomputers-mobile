@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import Logger from "./logger";
 import { sendExpoNotification } from "./notificationEngine";
 
 export async function notifyCustomer(
@@ -14,13 +15,18 @@ export async function notifyCustomer(
     .single();
 
   if (error) {
-    console.log("DEVICE TOKEN NOT FOUND");
-    console.log(error);
+    Logger.error(
+      "NOTIFICATION",
+      `Device token lookup failed for customer ${customerId}: ${error.message}`
+    );
     return false;
   }
 
   if (!device?.expo_push_token) {
-    console.log("NO PUSH TOKEN");
+    Logger.warn(
+      "NOTIFICATION",
+      `No push token registered for customer ${customerId}`
+    );
     return false;
   }
 
@@ -32,15 +38,12 @@ export async function notifyCustomer(
       data,
     });
 
-    console.log("NOTIFICATION SENT");
-    console.log(result);
+    Logger.info("NOTIFICATION", result);
 
     return true;
 
   } catch (e) {
-
-    console.log("NOTIFICATION FAILED");
-    console.log(e);
+    Logger.error("NOTIFICATION", e);
 
     return false;
   }

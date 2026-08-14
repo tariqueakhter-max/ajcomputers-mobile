@@ -18,6 +18,7 @@ import {
 } from "../services/planService";
 
 import Toast from "../../ui/Toast";
+import { handleError } from "../../services/errorHandler";
 
 export default function PlanForm({
   mode = "add",
@@ -46,7 +47,23 @@ export default function PlanForm({
   }, []);
 
   async function loadPlan() {
-    const plan = await getPlan(planId);
+    let plan;
+
+    try {
+      plan = await getPlan(planId);
+    } catch (error) {
+      setToastType("error");
+      setToastMessage(
+        handleError(
+          "PLANS",
+          error,
+          "Unable to load this plan."
+        )
+      );
+      setToastVisible(true);
+
+      return;
+    }
 
     setName(plan.name);
     setPrice(String(plan.price));
@@ -97,10 +114,16 @@ export default function PlanForm({
         navigation.goBack();
       }, 1000);
 
-    } catch {
+    } catch (error) {
 
       setToastType("error");
-      setToastMessage("Unable to save plan.");
+      setToastMessage(
+        handleError(
+          "PLANS",
+          error,
+          "Unable to save plan."
+        )
+      );
       setToastVisible(true);
 
     } finally {
@@ -120,10 +143,16 @@ export default function PlanForm({
 
       navigation.goBack();
 
-    } catch {
+    } catch (error) {
 
       setToastType("error");
-      setToastMessage("Unable to delete plan.");
+      setToastMessage(
+        handleError(
+          "PLANS",
+          error,
+          "Unable to delete plan."
+        )
+      );
       setToastVisible(true);
 
     }

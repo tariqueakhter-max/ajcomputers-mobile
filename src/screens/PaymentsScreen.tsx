@@ -22,6 +22,11 @@ import { openRazorpayPayment }
 
 import { supabase } from "../lib/supabase";
 
+import Logger from "../services/logger";
+import { getErrorMessage } from "../services/errorHandler";
+import { GET } from "../services/http";
+import { API } from "../config/api";
+
 import React, {
   useEffect,
   useState,
@@ -67,6 +72,9 @@ const [showPremiumSuccess, setShowPremiumSuccess] =
 const [paymentError, setPaymentError] =
   useState("");
 
+const [recordingError, setRecordingError] =
+  useState("");
+
 const [
   selectedPayment,
   setSelectedPayment,
@@ -92,6 +100,9 @@ const [
 const [refreshing, setRefreshing] =
   useState(false);
 
+const [loadError, setLoadError] =
+  useState("");
+
 const [
   customerData,
   setCustomerData,
@@ -99,7 +110,7 @@ const [
 
 async function loadCustomer() {
 
-  const { data } =
+  const { data, error } =
     await supabase
       .from("billing_customers")
       .select("*")
@@ -109,11 +120,21 @@ async function loadCustomer() {
       )
       .single();
 
+  if (error) {
+    Logger.error("PAYMENTS", error);
+
+    setLoadError(
+      getErrorMessage(
+        error,
+        "Unable to refresh your balance."
+      )
+    );
+
+    return;
+  }
+
   if (data) {
-console.log(
-  "PAYMENTS CUSTOMER",
-  data?.total_due_amount
-);
+    setLoadError("");
     setCustomerData(data);
   }
 }
@@ -136,14 +157,7 @@ setProcessing(true);
           customer.customer_id,
       });
 
-    console.log(
-      "PAYMENT SUCCESS",
-      JSON.stringify(
-        paymentResult,
-        null,
-        2
-      )
-    );
+    Logger.payment(paymentResult);
 
     if (
       paymentResult?.razorpay_payment_id
@@ -160,7 +174,7 @@ setProcessing(true);
           currentDue - amount
         );
 
-      const updateResult =
+      const { error: updateError } =
         await supabase
           .from("billing_customers")
           .update({
@@ -173,12 +187,7 @@ setProcessing(true);
             customer.id
           );
 
-      console.log(
-        "CUSTOMER UPDATE",
-        updateResult
-      );
-
-      const insertResult =
+      const { error: insertError } =
         await supabase
   .from("billing_payments")
   .insert({
@@ -200,11 +209,32 @@ setProcessing(true);
       paymentResult.razorpay_payment_id,
   });
 
+      // The money already left the customer's account, so a failure here
+      // must be reported instead of showing an unconditional success.
+      if (updateError || insertError) {
 
-      console.log(
-        "PAYMENT INSERT",
-        insertResult
-      );
+        Logger.error(
+          "PAYMENT",
+          {
+            razorpayPaymentId:
+              paymentResult.razorpay_payment_id,
+            updateError,
+            insertError,
+          }
+        );
+
+        setProcessing(false);
+
+        setRecordingError(
+          `Your payment ${paymentResult.razorpay_payment_id} went through, ` +
+          "but we could not update your account. " +
+          "Please share this payment ID with support."
+        );
+
+        hapticError();
+
+        return;
+      }
 
       setSuccessAmount(amount);
 
@@ -238,28 +268,35 @@ if (refreshCustomer) {
   await refreshCustomer();
 }
 
+    } else {
+
+      Logger.error(
+        "PAYMENT",
+        `Checkout returned no payment id: ${JSON.stringify(paymentResult)}`
+      );
+
+      setProcessing(false);
+
+      setPaymentError(
+        "Payment could not be confirmed. Please try again."
+      );
+
+      hapticError();
+
     }
 
   } catch (error: any) {
 
-    console.log(
-      "PAYMENT ERROR FULL",
-      JSON.stringify(
-        error,
-        null,
-        2
-      )
-    );
+    Logger.error("PAYMENT", error);
 
     setProcessing(false);
 
 setPaymentError(
 
-error?.description ||
-
-error?.message ||
-
-"Payment Failed"
+getErrorMessage(
+  error,
+  "Payment Failed"
+)
 
 );
 
@@ -342,34 +379,25 @@ function formatDate(
 
   async function loadPayments() {
     try {
-      const response = await fetch(
-        `https://wnjkkjbwlopgralnckhk.supabase.co/rest/v1/billing_payments?customer_id=eq.${customer.id}&select=*&order=payment_date.desc`,
-        {
-          headers: {
-            apikey:
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-              "",
-
-            Authorization: `Bearer ${
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-              ""
-            }`,
-          },
-        }
+      const data = await GET(
+        `${API.SUPABASE_URL}/rest/v1/billing_payments` +
+        `?customer_id=eq.${customer.id}&select=*&order=payment_date.desc`
       );
 
-      const data =
-        await response.json();
+      if (!Array.isArray(data)) {
+        throw new Error(
+          "Unexpected payment history response."
+        );
+      }
 
       const oldCount =
   payments.length;
 
-setPayments(data || []);
+setLoadError("");
+
+setPayments(data);
 
 if (
-  data &&
   data.length > oldCount &&
   oldCount > 0
 ) {
@@ -380,7 +408,18 @@ if (
   }, 5000);
 }
 
-    } catch {}
+    } catch (error) {
+
+      Logger.error("PAYMENTS", error);
+
+      setLoadError(
+        getErrorMessage(
+          error,
+          "Unable to load your payment history."
+        )
+      );
+
+    }
   }
 
   return (
@@ -401,6 +440,22 @@ if (
       <Text style={styles.title}>
         Payments
       </Text>
+
+{!!loadError && (
+  <View style={styles.errorBanner}>
+    <Text style={styles.errorText}>
+      {loadError}
+    </Text>
+
+    <TouchableOpacity
+      onPress={refreshPayments}
+    >
+      <Text style={styles.retryText}>
+        Tap to retry
+      </Text>
+    </TouchableOpacity>
+  </View>
+)}
 
 
 <PaymentSuccessModal
@@ -591,6 +646,14 @@ if (
   }
 />
 
+<PaymentFailedCard
+  visible={!!recordingError}
+  message={recordingError}
+  onClose={() =>
+    setRecordingError("")
+  }
+/>
+
       
     </ScrollView>
 
@@ -703,6 +766,26 @@ latestDate: {
     color: "#FFFFFF",
     marginBottom: 20,
   },
+
+errorBanner: {
+  backgroundColor: "#7F1D1D",
+  padding: 12,
+  borderRadius: 14,
+  marginBottom: 16,
+},
+
+errorText: {
+  color: "#FFFFFF",
+  fontWeight: "700",
+  textAlign: "center",
+},
+
+retryText: {
+  color: "#FCA5A5",
+  fontWeight: "700",
+  textAlign: "center",
+  marginTop: 6,
+},
 
 successBanner: {
   backgroundColor: "#0ECB81",
