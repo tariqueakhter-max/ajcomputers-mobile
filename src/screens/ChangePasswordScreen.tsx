@@ -11,6 +11,8 @@ import {
   Alert,
 } from "react-native";
 
+import { changeCustomerPassword } from "../services/authService";
+
 export default function ChangePasswordScreen({
   customer,
   onBack,
@@ -26,13 +28,10 @@ export default function ChangePasswordScreen({
 
   async function changePassword() {
     try {
-      if (
-        currentPassword !==
-        customer.portal_password
-      ) {
+      if (!currentPassword) {
         Alert.alert(
           "Error",
-          "Current password is incorrect"
+          "Enter your current password"
         );
         return;
       }
@@ -41,6 +40,14 @@ export default function ChangePasswordScreen({
         Alert.alert(
           "Error",
           "Enter a new password"
+        );
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        Alert.alert(
+          "Error",
+          "Password must contain at least 6 characters"
         );
         return;
       }
@@ -56,40 +63,18 @@ export default function ChangePasswordScreen({
         return;
       }
 
-      const response = await fetch(
-        `https://wnjkkjbwlopgralnckhk.supabase.co/rest/v1/billing_customers?id=eq.${customer.id}`,
-        {
-          method: "PATCH",
-          headers: {
-            apikey:
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-              "",
-
-            Authorization: `Bearer ${
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-              ""
-            }`,
-
-            "Content-Type":
-              "application/json",
-
-            Prefer:
-              "return=representation",
-          },
-
-          body: JSON.stringify({
-            portal_password:
-              newPassword,
-          }),
-        }
+      const updated = await changeCustomerPassword(
+        customer.id,
+        currentPassword,
+        newPassword
       );
 
-      if (!response.ok) {
-        throw new Error(
-          "Update failed"
+      if (!updated) {
+        Alert.alert(
+          "Error",
+          "Current password is incorrect"
         );
+        return;
       }
 
       Alert.alert(

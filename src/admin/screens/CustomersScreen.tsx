@@ -1,6 +1,5 @@
 // Part 1/2
 // src/admin/screens/CustomersScreen.tsx
-import { testSupabaseConnection } from "../../lib/supabase";
 
 import {
   useNavigation,
@@ -53,7 +52,6 @@ const [filteredCustomers, setFilteredCustomers] =
   const [refreshing, setRefreshing] = useState(false);
 
 useEffect(() => {
-  testSupabaseConnection();
   loadCustomers();
 
   const customerChannel = subscribeCustomers(() => {

@@ -5,6 +5,7 @@ import React, { useEffect, useState, } from "react";
 import { View, StyleSheet, Alert, ScrollView, KeyboardAvoidingView, Platform, } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { saveCustomer, } from "../services/storageService";
+import { loginCustomer } from "../services/authService";
 import AnimatedLogo from "../auth/AnimatedLogo";
 import LoginCard from "../auth/LoginCard";
 import RememberMe from "../auth/RememberMe";
@@ -44,22 +45,17 @@ async function loadRememberedCustomer() {
 
   try {
 
+    await AsyncStorage.removeItem(
+      "remember_customer_password"
+    );
+
     const id =
       await AsyncStorage.getItem(
         "remember_customer_id"
       );
 
-    const savedPassword =
-      await AsyncStorage.getItem(
-        "remember_customer_password"
-      );
-
     if (id) {
       setCustomerId(id);
-    }
-
-    if (savedPassword) {
-      setPassword(savedPassword);
     }
 
   } catch (error) {
@@ -97,34 +93,23 @@ async function loadRememberedCustomer() {
 
     try {
 
-      const response = await fetch(
-        `https://wnjkkjbwlopgralnckhk.supabase.co/rest/v1/billing_customers?customer_id=eq.${customerId}&portal_password=eq.${password}&select=*`,
-        {
-          headers: {
-
-            apikey:
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY || "",
-
-            Authorization: `Bearer ${
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY || ""
-            }`,
-
-          },
-        }
+      const customer = await loginCustomer(
+        customerId.trim(),
+        password
       );
 
-      const data =
-        await response.json();
-
-      if (!data?.length) {
+      if (!customer) {
 
         setLoading(false);
 
 Logger.warn(
 "AUTH",
 "Invalid Login Attempt"
+);
+
+showToast(
+"Invalid Customer ID or Password",
+"error"
 );
         return;
 
@@ -134,33 +119,27 @@ if (rememberMe) {
 
   await AsyncStorage.setItem(
     "remember_customer_id",
-    customerId
-  );
-
-  await AsyncStorage.setItem(
-    "remember_customer_password",
-    password
+    customerId.trim()
   );
 
 } else {
 
-  await AsyncStorage.multiRemove([
-    "remember_customer_id",
-    "remember_customer_password",
-  ]);
+  await AsyncStorage.removeItem(
+    "remember_customer_id"
+  );
 
 }
 
 
       await saveCustomer(
-        data[0]
+        customer
       );
 
       setLoading(false);
 
 Logger.auth("Login Successful");
 
-onLogin(data[0]);
+onLogin(customer);
 
 showToast(
 "Welcome Back!",

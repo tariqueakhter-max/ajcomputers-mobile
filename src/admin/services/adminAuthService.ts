@@ -7,21 +7,46 @@ export async function validateAdminLogin(
   username: string,
   password: string
 ) {
+  if (!username || !password) return null;
+
   const { data, error } = await supabase
     .from("billing_admin")
     .select("*")
-    .eq("username", username)
+    .eq("username", username.trim())
     .eq("password", password)
     .maybeSingle();
 
   if (error || !data) return null;
 
+  const { password: _password, ...session } = data;
+
   await AsyncStorage.setItem(
     ADMIN_SESSION_KEY,
-    JSON.stringify(data)
+    JSON.stringify(session)
   );
 
-  return data;
+  return session;
+}
+
+export async function changeAdminPassword(
+  currentPassword: string,
+  newPassword: string
+) {
+  const session = await getAdminSession();
+
+  if (!session?.id || !currentPassword || !newPassword) {
+    return false;
+  }
+
+  const { data, error } = await supabase
+    .from("billing_admin")
+    .update({ password: newPassword })
+    .eq("id", session.id)
+    .eq("password", currentPassword)
+    .select("id")
+    .maybeSingle();
+
+  return !error && !!data;
 }
 
 export async function getAdminSession() {

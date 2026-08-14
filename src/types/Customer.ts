@@ -18,7 +18,7 @@ plan_validity:number;
 
 renewal_date:string;
 
-portal_password:string;
+portal_password?:string;
 
 total_due_amount:number;
 

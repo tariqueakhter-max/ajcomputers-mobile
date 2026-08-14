@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import { useToast } from "../../context/ToastContext";
+import { changeAdminPassword } from "../services/adminAuthService";
 import {
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
@@ -59,6 +60,26 @@ const [showConfirm,setShowConfirm]=useState(false);
     return;
 
   }
+
+  const updated = await changeAdminPassword(
+    currentPassword,
+    newPassword
+  );
+
+  if (!updated) {
+
+    showToast(
+      "Current password is incorrect",
+      "error"
+    );
+
+    return;
+
+  }
+
+  setCurrentPassword("");
+  setNewPassword("");
+  setConfirmPassword("");
 
   showToast(
     "Password changed successfully",
