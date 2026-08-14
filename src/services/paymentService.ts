@@ -1,5 +1,7 @@
 import RazorpayCheckout from "react-native-razorpay";
 
+import { API } from "../config/api";
+
 export async function openRazorpayPayment({
   amount,
   customerName,
@@ -11,12 +13,18 @@ export async function openRazorpayPayment({
   mobileNumber: string;
   customerId: string;
 }) {
+  if (!API.RAZORPAY_KEY) {
+    throw new Error(
+      "Missing EXPO_PUBLIC_RAZORPAY_KEY"
+    );
+  }
+
   const options = {
     description: "AJCOMPUTERS Broadband Payment",
 
     currency: "INR",
 
-    key: "rzp_live_SZj3GXorFtXOgG",
+    key: API.RAZORPAY_KEY,
 
     amount: Math.round(amount * 100),
 
@@ -40,11 +48,6 @@ const result =
   await RazorpayCheckout.open(
     options
   );
-
-console.log(
-  "RAZORPAY RESULT",
-  JSON.stringify(result, null, 2)
-);
 
 return result;
 

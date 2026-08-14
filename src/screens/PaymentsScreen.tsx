@@ -342,26 +342,15 @@ function formatDate(
 
   async function loadPayments() {
     try {
-      const response = await fetch(
-        `https://wnjkkjbwlopgralnckhk.supabase.co/rest/v1/billing_payments?customer_id=eq.${customer.id}&select=*&order=payment_date.desc`,
-        {
-          headers: {
-            apikey:
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-              "",
+      const { data, error } = await supabase
+        .from("billing_payments")
+        .select("*")
+        .eq("customer_id", customer.id)
+        .order("payment_date", {
+          ascending: false,
+        });
 
-            Authorization: `Bearer ${
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-              ""
-            }`,
-          },
-        }
-      );
-
-      const data =
-        await response.json();
+      if (error) throw error;
 
       const oldCount =
   payments.length;

@@ -2,10 +2,18 @@
 
 import { supabase } from "../../lib/supabase";
 
+// PostgREST `or` filters are parsed from a string, so characters with meaning
+// in that grammar must be stripped from user input before interpolation.
+function sanitizeFilterValue(value: string) {
+  return value.replace(/[,()\\*"']/g, " ").trim();
+}
+
 export async function searchCustomers(query: string) {
   if (!query.trim()) return [];
 
-  const value = query.trim();
+  const value = sanitizeFilterValue(query);
+
+  if (!value) return [];
 
   const { data, error } = await supabase
     .from("billing_customers")

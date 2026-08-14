@@ -5,6 +5,7 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 
 import { supabase } from "../lib/supabase";
+import Logger from "./logger";
 
 Notifications.setNotificationHandler({
 
@@ -17,16 +18,6 @@ Notifications.setNotificationHandler({
 
   }),
 
-});
-
-Notifications.addNotificationReceivedListener((notification) => {
-  console.log("🔔 Notification received:");
-  console.log(notification);
-});
-
-Notifications.addNotificationResponseReceivedListener((response) => {
-  console.log("👆 Notification tapped:");
-  console.log(response);
 });
 
 export async function registerForPushNotifications(
@@ -108,7 +99,7 @@ export async function registerForPushNotifications(
   const deviceName =
     Device.deviceName || "Android";
 
-const { data, error } = await supabase
+const { error } = await supabase
   .from("device_tokens")
 .upsert(
   {
@@ -125,18 +116,11 @@ const { data, error } = await supabase
   .select();
 
 if (error) {
-  console.log("SUPABASE PUSH ERROR");
-  console.log(error);
-} else {
-  console.log("DEVICE TOKEN SAVED");
-  console.log(data);
-}
-
-
-  console.log(
-    "Push Token:",
-    token
+  Logger.error(
+    "PUSH",
+    "Unable to save device token"
   );
+}
 
   return token;
 
