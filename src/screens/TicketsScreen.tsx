@@ -6,6 +6,7 @@ import { useToast, } from "../context/ToastContext";
 import React, { useEffect, useState, } from "react";
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, } from "react-native";
 import { supabase } from "../lib/supabase";
+import { handleError } from "../services/errorHandler";
 
 
 export default function TicketsScreen({
@@ -88,7 +89,7 @@ useEffect(() => {
 
   async function loadTickets() {
 
-    const { data } =
+    const { data, error } =
       await supabase
         .from("support_tickets")
         .select("*")
@@ -102,6 +103,19 @@ useEffect(() => {
             ascending: false,
           }
         );
+
+    if (error) {
+      showToast(
+        handleError(
+          "TICKETS",
+          error,
+          "Unable to load your tickets."
+        ),
+        "error"
+      );
+
+      return;
+    }
 
     setTickets(data || []);
   }
@@ -146,7 +160,11 @@ showToast(
 
     if (error) {
       showToast(
-  error.message,
+  handleError(
+    "TICKETS",
+    error,
+    "Unable to submit your ticket."
+  ),
   "error"
 );
 

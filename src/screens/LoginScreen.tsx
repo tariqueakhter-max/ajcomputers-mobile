@@ -10,6 +10,9 @@ import LoginCard from "../auth/LoginCard";
 import RememberMe from "../auth/RememberMe";
 import HelpSection from "../auth/HelpSection";
 import { useToast, } from "../context/ToastContext";
+import { getErrorMessage } from "../services/errorHandler";
+import { GET } from "../services/http";
+import { API } from "../config/api";
 
 
 export default function LoginScreen({
@@ -66,7 +69,7 @@ async function loadRememberedCustomer() {
 
     Logger.error(
       "AUTH",
-      "Unable to load remembered credentials"
+      error
     );
 
   }
@@ -97,28 +100,13 @@ async function loadRememberedCustomer() {
 
     try {
 
-      const response = await fetch(
-        `https://wnjkkjbwlopgralnckhk.supabase.co/rest/v1/billing_customers?customer_id=eq.${customerId}&portal_password=eq.${password}&select=*`,
-        {
-          headers: {
-
-            apikey:
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY || "",
-
-            Authorization: `Bearer ${
-              process.env
-                .EXPO_PUBLIC_SUPABASE_ANON_KEY || ""
-            }`,
-
-          },
-        }
+      const data = await GET(
+        `${API.SUPABASE_URL}/rest/v1/billing_customers` +
+        `?customer_id=eq.${encodeURIComponent(customerId)}` +
+        `&portal_password=eq.${encodeURIComponent(password)}&select=*`
       );
 
-      const data =
-        await response.json();
-
-      if (!data?.length) {
+      if (!Array.isArray(data) || !data.length) {
 
         setLoading(false);
 
@@ -126,6 +114,12 @@ Logger.warn(
 "AUTH",
 "Invalid Login Attempt"
 );
+
+showToast(
+"Invalid Customer ID or Password",
+"error"
+);
+
         return;
 
       }
@@ -167,17 +161,20 @@ showToast(
 "success"
 );
 
-    } catch {
+    } catch (error) {
 
       setLoading(false);
 
 Logger.error(
 "AUTH",
-"Unable to connect to server."
+error
 );
 
       showToast(
-"Unable to connect to server.",
+getErrorMessage(
+error,
+"Unable to connect to server."
+),
 "error"
 );
 

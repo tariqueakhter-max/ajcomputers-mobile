@@ -33,6 +33,10 @@ import type {
   BillingCustomer,
 } from "../services/billing";
 
+import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
+
+
 import {
   subscribeCustomers,
   subscribePayments,
@@ -41,6 +45,7 @@ import {
 
 export default function CustomerDetailsScreen() {
 
+  const { showToast } = useToast();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
 
@@ -123,9 +128,13 @@ if (data?.id) {
 
     } catch (e) {
 
-      console.log(
-        "CustomerDetails:",
-        e
+      showToast(
+        handleError(
+          "CUSTOMER_DETAILS",
+          e,
+          "Unable to load customer details."
+        ),
+        "error"
       );
 
     } finally {

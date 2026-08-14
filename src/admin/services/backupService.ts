@@ -1,5 +1,6 @@
 // src/admin/services/backupService.ts
 
+import { assertNoError } from "../../lib/queryResult";
 import { supabase } from "../../lib/supabase";
 
 export async function exportCustomers() {
@@ -65,6 +66,14 @@ export async function getDatabaseSummary() {
     supabase.from("support_tickets").select("*", { count: "exact", head: true }),
     supabase.from("announcements").select("*", { count: "exact", head: true }),
     supabase.from("plans").select("*", { count: "exact", head: true }),
+  ]);
+
+  assertNoError("Unable to load the database summary", [
+    customers,
+    payments,
+    tickets,
+    announcements,
+    plans,
   ]);
 
   return {

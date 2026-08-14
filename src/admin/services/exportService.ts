@@ -30,12 +30,14 @@ export async function exportCustomers() {
 
 export async function exportPayments() {
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("billing_payments")
     .select("*")
     .order("payment_date", {
       ascending: false,
     });
+
+  if (error) throw error;
 
   const csv = [
     "Receipt,Amount,Mode,Payment Date",

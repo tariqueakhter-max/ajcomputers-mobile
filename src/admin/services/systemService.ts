@@ -1,5 +1,6 @@
 // src/admin/services/systemService.ts
 
+import { assertNoError } from "../../lib/queryResult";
 import { supabase } from "../../lib/supabase";
 
 export async function getSystemHealth() {
@@ -15,6 +16,14 @@ export async function getSystemHealth() {
     supabase.from("support_tickets").select("id", { count: "exact" }),
     supabase.from("announcements").select("id", { count: "exact" }),
     supabase.from("plans").select("id", { count: "exact" }),
+  ]);
+
+  assertNoError("Unable to load system health", [
+    customers,
+    payments,
+    tickets,
+    announcements,
+    plans,
   ]);
 
   return {

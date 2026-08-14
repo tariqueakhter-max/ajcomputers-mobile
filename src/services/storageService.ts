@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import Logger from "./logger";
+
 const CUSTOMER_KEY = "ajcomputers_customer";
 
 export async function saveCustomer(customer: any) {
@@ -13,9 +15,17 @@ export async function getCustomer() {
   const data =
     await AsyncStorage.getItem(CUSTOMER_KEY);
 
-  return data
-    ? JSON.parse(data)
-    : null;
+  if (!data) return null;
+
+  try {
+    return JSON.parse(data);
+  } catch (e) {
+    Logger.error("STORAGE", e);
+
+    await clearCustomer();
+
+    return null;
+  }
 }
 
 export async function clearCustomer() {

@@ -23,6 +23,9 @@ import {
 
 import { COLORS } from "../constants/colors";
 
+import { useToast } from "../context/ToastContext";
+import { handleError } from "../services/errorHandler";
+
 export default function NotificationsScreen() {
 
   const [notifications, setNotifications] =
@@ -33,6 +36,8 @@ export default function NotificationsScreen() {
 
   const [filter, setFilter] =
     useState("All");
+
+  const { showToast } = useToast();
 
   useEffect(() => {
 
@@ -52,8 +57,14 @@ async function loadNotifications() {
 
   } catch (error) {
 
-    console.log(error);
-
+    showToast(
+      handleError(
+        "NOTIFICATIONS",
+        error,
+        "Unable to load notifications."
+      ),
+      "error"
+    );
 
 }
 
@@ -143,7 +154,14 @@ onPress={async () => {
 
   } catch (error) {
 
-    console.log(error);
+    showToast(
+      handleError(
+        "NOTIFICATIONS",
+        error,
+        "Unable to mark the notification as read."
+      ),
+      "error"
+    );
 
   }
 

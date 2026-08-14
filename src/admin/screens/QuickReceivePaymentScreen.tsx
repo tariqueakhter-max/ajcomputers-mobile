@@ -13,6 +13,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 
 import { getCustomers } from "../services/customerService";
+import { handleError } from "../../services/errorHandler";
 
 export default function QuickReceivePaymentScreen() {
   const navigation = useNavigation<any>();
@@ -21,6 +22,7 @@ export default function QuickReceivePaymentScreen() {
   const [filtered, setFiltered] = useState<any[]>([]);
   const [searched, setSearched] = useState(false);
   const [search, setSearch] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     loadCustomers();
@@ -31,7 +33,13 @@ export default function QuickReceivePaymentScreen() {
       const data = await getCustomers();
       setCustomers(data);
       } catch (e) {
-      console.log(e);
+      setLoadError(
+        handleError(
+          "CUSTOMERS",
+          e,
+          "Unable to load customers."
+        )
+      );
     }
   }
 
@@ -99,7 +107,15 @@ function onSearch(text: string) {
 
       </View>
 
-      {!searched ? (
+      {loadError ? (
+
+<Text style={styles.hint}>
+
+{loadError}
+
+</Text>
+
+) : !searched ? (
 
 <Text style={styles.hint}>
 

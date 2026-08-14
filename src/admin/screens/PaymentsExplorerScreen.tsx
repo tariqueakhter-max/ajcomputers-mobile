@@ -31,6 +31,9 @@ import {
   getPayments,
 } from "../services/billing/payment";
 
+import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
+
 import PaymentReceiptModal
   from "../../components/PaymentReceiptModal";
 
@@ -43,6 +46,7 @@ import {
 export default function PaymentsExplorerScreen() {
 
 const route = useRoute<any>();
+const { showToast } = useToast();
 
 const initialFilter =
   route.params?.filter ?? "all";
@@ -130,7 +134,14 @@ updateSummary(data);
 
   } catch (e) {
 
-    console.log(e);
+    showToast(
+      handleError(
+        "PAYMENTS",
+        e,
+        "Unable to load payments."
+      ),
+      "error"
+    );
 
   } finally {
 

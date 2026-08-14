@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../../lib/supabase";
+import Logger from "../../services/logger";
 
 const ADMIN_SESSION_KEY = "admin_session";
 
@@ -14,7 +15,10 @@ export async function validateAdminLogin(
     .eq("password", password)
     .maybeSingle();
 
-  if (error || !data) return null;
+  // A query failure must not be reported as "wrong credentials".
+  if (error) throw error;
+
+  if (!data) return null;
 
   await AsyncStorage.setItem(
     ADMIN_SESSION_KEY,
@@ -33,7 +37,11 @@ export async function getAdminSession() {
     if (!value) return null;
 
     return JSON.parse(value);
-  } catch {
+  } catch (error) {
+    Logger.error("ADMIN_AUTH", error);
+
+    await clearAdminSession();
+
     return null;
   }
 }

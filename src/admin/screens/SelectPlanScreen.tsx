@@ -22,7 +22,13 @@ import {
   getPlans,
 } from "../services/billing";
 
+import { useToast } from "../../context/ToastContext";
+import { handleError } from "../../services/errorHandler";
+
+
 export default function SelectPlanScreen() {
+
+  const { showToast } = useToast();
 
   const navigation =
     useNavigation<any>();
@@ -64,7 +70,14 @@ setLoading(true);
 
 } catch (e) {
 
-  console.log(e);
+  showToast(
+    handleError(
+      "PLANS",
+      e,
+      "Unable to load plans."
+    ),
+    "error"
+  );
 
 } finally {
 
